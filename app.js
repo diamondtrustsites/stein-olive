@@ -66,7 +66,7 @@ const T = {
   privacy:'الخصوصية', terms:'الشروط', hours:'أوقات الدوام', days:{mo:'الإثنين',di:'الثلاثاء',mi:'الأربعاء',do:'الخميس',fr:'الجمعة',sa:'السبت',so:'الأحد'},
   closedday:'مغلق', sent:'وصل طلبك', err:'ما زبطت العملية. جرّب مرة تانية.', schedreq:'في محل مسكّر هلق. اختار وقت لاحق ومنحضّر طلبك عليه.', paypalnote:'بعد ما ترسل الطلب بتنفتح صفحة PayPal للدفع.', contact:'تواصل معنا',
   e_zone:'ما منوصل لهالرمز البريدي.', e_min:'الحد الأدنى للطلب', e_coupon:'كود الخصم غير صالح.', e_coupon_min:'كود الخصم بيشتغل من', e_stock:'الكمية غير متوفرة:', e_closed:'المحل مسكّر:', e_contact:'اكتب اسمك ورقم هاتفك.', e_address:'اكتب العنوان كامل: الشارع ورقم البيت (مثلاً Steintorweg 4)، والرمز البريدي (5 أرقام) والمدينة.', e_product:'في منتج ما عاد متوفر. حدّث الصفحة.',
-  e_phone:'رقم الهاتف غير صحيح.', e_payment:'طريقة الدفع غير متاحة.', e_time:'اختار وقت بعد ربع ساعة على الأقل.', e_option:'اختار:', e_cakedate:'اختار تاريخ من بكرا وطالع.', e_rate:'محاولات كتيرة. استنى شوي وجرّب مرة تانية.',
+  e_phone:'رقم الهاتف غير صحيح.', e_payment:'طريقة الدفع غير متاحة.', e_time:'اختار وقت بعد ربع ساعة على الأقل.', e_delivtime:'التوصيل متاح من {a} لـ {b}. اختار وقت تاني أو استلام من المحل.', allcats:'كل الأقسام', e_option:'اختار:', e_cakedate:'اختار تاريخ من بكرا وطالع.', e_rate:'محاولات كتيرة. استنى شوي وجرّب مرة تانية.',
   e_email:'الإيميل غير صحيح.', e_emailreq:'اكتب إيميلك، عليه بتوصلك تحديثات الطلب وكود التسليم.', e_exists:'في حساب بهالإيميل. سجّل دخول.', e_login:'الإيميل أو كلمة السر غلط.', e_session:'انتهت الجلسة. سجّل دخول مرة تانية.', e_password:'كلمة السر لازم تكون 8 أحرف على الأقل.', e_agree:'وافق على الشروط لتكمل.',
   items:'منتجات', estim:'تقريباً', comment:'تعليق (اختياري)', send:'إرسال', back:'رجوع', hero:'خمسة محلات تحت سقف واحد. اطلب من كلهم بطلب واحد وبتوصلك بمشوار واحد.',
   noresults:'ما لقينا شي بهالاسم.', vatincl:'كل الأسعار شاملة الضريبة.', orderno:'رقم الطلب', light:'الوضع الفاتح', dark:'الوضع الداكن', lang:'Deutsch', langs:'DE',
@@ -90,7 +90,7 @@ const T = {
   privacy:'Datenschutz', terms:'AGB', hours:'Öffnungszeiten', days:{mo:'Montag',di:'Dienstag',mi:'Mittwoch',do:'Donnerstag',fr:'Freitag',sa:'Samstag',so:'Sonntag'},
   closedday:'Geschlossen', sent:'Bestellung eingegangen', err:'Das hat nicht geklappt. Bitte erneut versuchen.', schedreq:'Ein Geschäft hat gerade geschlossen. Wähle eine spätere Uhrzeit, dann bereiten wir alles dafür vor.', paypalnote:'Nach dem Absenden öffnet sich PayPal zur Zahlung.', contact:'Kontakt',
   e_zone:'Für diese PLZ liefern wir nicht.', e_min:'Mindestbestellwert', e_coupon:'Gutscheincode ungültig.', e_coupon_min:'Gutschein gilt ab', e_stock:'Nicht genug vorrätig:', e_closed:'Geschäft geschlossen:', e_contact:'Bitte Name und Telefon angeben.', e_address:'Bitte vollständige Adresse angeben: Straße mit Hausnummer (z. B. Steintorweg 4), PLZ (5 Ziffern) und Ort.', e_product:'Ein Produkt ist nicht mehr verfügbar. Bitte Seite neu laden.',
-  e_phone:'Telefonnummer ungültig.', e_payment:'Zahlungsart nicht verfügbar.', e_time:'Bitte eine Uhrzeit mindestens 15 Minuten später wählen.', e_option:'Bitte wählen:', e_cakedate:'Bitte ein Datum ab morgen wählen.', e_rate:'Zu viele Versuche. Bitte kurz warten.',
+  e_phone:'Telefonnummer ungültig.', e_payment:'Zahlungsart nicht verfügbar.', e_time:'Bitte eine Uhrzeit mindestens 15 Minuten später wählen.', e_delivtime:'Lieferung ist von {a} bis {b} Uhr möglich. Bitte andere Uhrzeit oder Abholung wählen.', allcats:'Alle Kategorien', e_option:'Bitte wählen:', e_cakedate:'Bitte ein Datum ab morgen wählen.', e_rate:'Zu viele Versuche. Bitte kurz warten.',
   e_email:'E-Mail ungültig.', e_emailreq:'Bitte E-Mail eingeben. Dorthin schicken wir die Updates und den Übergabe-Code.', e_exists:'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.', e_login:'E-Mail oder Passwort falsch.', e_session:'Sitzung abgelaufen. Bitte erneut anmelden.', e_password:'Das Passwort braucht mindestens 8 Zeichen.', e_agree:'Bitte AGB und Datenschutz akzeptieren.',
   items:'Artikel', estim:'ca.', comment:'Kommentar (optional)', send:'Senden', back:'Zurück', hero:'Fünf Geschäfte unter einem Dach. Eine Bestellung, eine Lieferung.',
   noresults:'Dazu haben wir nichts gefunden.', vatincl:'Alle Preise inkl. MwSt.', orderno:'Bestellnummer', light:'Heller Modus', dark:'Dunkler Modus', lang:'العربية', langs:'ع',
@@ -171,7 +171,8 @@ function errMsg(e) {
   const k = m.split(':')[0].trim();
   const rest = m.includes(':') ? m.slice(m.indexOf(':') + 1).trim() : '';
   const map = { zone:'e_zone', min:'e_min', coupon:'e_coupon', coupon_min:'e_coupon_min', stock:'e_stock', closed:'e_closed', contact:'e_contact', address:'e_address', product:'e_product',
-    phone:'e_phone', payment:'e_payment', time:'e_time', option:'e_option', cakedate:'e_cakedate', rate_limited:'e_rate', email:'e_email', exists:'e_exists', login:'e_login', session:'e_session', password:'e_password', resetbad:'e_resetbad', paused:'e_paused', needaccount:'needacc', locked:'e_locked', needcode:'e_needcode', badcode:'e_badcode' };
+    phone:'e_phone', payment:'e_payment', time:'e_time', delivtime:'e_delivtime', option:'e_option', cakedate:'e_cakedate', rate_limited:'e_rate', email:'e_email', exists:'e_exists', login:'e_login', session:'e_session', password:'e_password', resetbad:'e_resetbad', paused:'e_paused', needaccount:'needacc', locked:'e_locked', needcode:'e_needcode', badcode:'e_badcode' };
+  if (k === 'delivtime') { const dh = String((S.settings || {}).delivery_hours || '08:00-19:00').split('-'); return t('e_delivtime').replace('{a}', dh[0]).replace('{b}', dh[1] || ''); }
   if (map[k]) return t(map[k]) + (rest ? ' ' + (k === 'min' || k === 'coupon_min' ? money(rest) : rest) : '');
   if (/fetch|network/i.test(m)) return S.lang === 'ar' ? 'ما في اتصال بالإنترنت.' : 'Keine Internetverbindung.';
   return t('err');
@@ -536,8 +537,10 @@ function vShop(id) {
     else if (!cat && !words.length && cats.length) {
       cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
       const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="${gcls}">${rest.map(prodCard).join('')}</div>`;
+    } else if (cat && !words.length) { const cc = cats.find(c => c.id === cat) || {}; html = `<button class="cback" data-back>${ic('back', 's')} ${esc(t('allcats'))}</button><h2 class="cat">${cc.image_url ? `<i style="${bgImg(cc.image_url)}"></i>` : ''}${esc(L(cc, 'name'))}</h2>` + (list.length ? `<div class="${gcls}">${list.map(prodCard).join('')}</div>` : '');
     } else html = list.length ? `<div class="${gcls}" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
     $('#plist').innerHTML = html; bindCards($('#plist'));
+    $$('#plist [data-back]').forEach(b => b.onclick = () => { cat = ''; if ($('#shopCat')) $('#shopCat').value = ''; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); });
     $$('#plist [data-cat]').forEach(t => t.onclick = () => { cat = t.dataset.cat; if ($('#shopCat')) $('#shopCat').value = cat; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); });
   };
   let qt = 0;
@@ -651,6 +654,13 @@ async function vCheckout() {
     if (!allow('order', 4, 120)) return;
     let sched = '';
     if (st.when === 'later') { const d = new Date($('#cT').value); if (isNaN(d) || d < new Date(Date.now() + 20 * 60000)) return toast(t('e_time'), 1); sched = d.toISOString(); }
+    const dh = String(s.delivery_hours || '').match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+    if (st.mode === 'delivery' && dh) {
+      const at = sched ? new Date(sched) : new Date();
+      const p2 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(at);
+      const mins = (+p2.find(x => x.type === 'hour').value % 24) * 60 + +p2.find(x => x.type === 'minute').value;
+      if (mins < +dh[1] * 60 + +dh[2] || mins >= +dh[3] * 60 + +dh[4]) return toast(t('e_delivtime').replace('{a}', dh[1].padStart(2, '0') + ':' + dh[2]).replace('{b}', dh[3].padStart(2, '0') + ':' + dh[4]), 1);
+    }
     const cust = { name: v('#cN', 80), phone: v('#cP', 40), email: v('#cE', 120), street: v('#cS', 160), plz: v('#cZ', 10), city: v('#cC', 80), address_note: v('#cAN', 200), mode: st.mode };
     ls.set('so_cust', cust);
     const payload = Object.assign({}, cust, { scheduled_at: sched, payment: st.pay, coupon: v('#cK', 40), note: v('#cO', 400), lang: S.lang, ctoken: S.ctoken || '',
