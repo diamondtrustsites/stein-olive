@@ -897,3 +897,12 @@ h2.cat{font-size:17px;margin:18px 0 8px;color:var(--ink2)}
 .cback{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
 .cback svg{width:16px;height:16px}
 h2.cat{display:flex;align-items:center;gap:10px}
+
+/* Geschäfte ohne Kacheln: einfache Abschnitts-Leiste, Fotos vollständig (nicht abgeschnitten) */
+.shopbar .cnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px;width:100%}
+.shopbar .cnav::-webkit-scrollbar{display:none}
+.shopbar .cnav .chip{cursor:pointer}
+.shopbar .cnav .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shopbar{flex-wrap:wrap}
+.pc .im{background-size:contain;background-origin:content-box;padding:10px}
+.sheet .pim{object-fit:contain}

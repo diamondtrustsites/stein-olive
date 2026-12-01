@@ -348,6 +348,7 @@ function drawer() {
 function priceLabel(p) { return money(p.price) + (p.unit === 'kg' ? ` <small>${t('perkg')}</small>` : ''); }
 function priceText(p) { return money(p.price) + (p.unit === 'kg' ? ' ' + t('perkg') : ''); }
 const NOIMG_SHOPS = ['supermarkt'];
+const TILE_SHOPS = ['supermarkt']; // nur hier: Kategorie-Kacheln + Auswahl (viele Produkte)
 const noImg = p => NOIMG_SHOPS.includes(p && p.shop_id);
 function prodCard(p) {
   const off = soldOut(p); const sh = shopById(p.shop_id) || {};
@@ -518,7 +519,7 @@ function vShop(id) {
      <h1>${esc(L(sh, 'name'))}</h1><div class="ds">${esc(L(sh, 'desc'))}</div>
      <div class="acts"><span class="state ${o.on ? '' : 'off'}">${esc(o.txt)}</span>${r ? `<span class="pill be">${ic('star', 's')} ${r.avg} · ${r.n}</span>` : ''}
      <button class="btn s o" id="hrsB">${ic('clock', 's')} ${esc(t('hours'))}</button>${sh.phone ? `<a class="btn s o" href="tel:${esc(sh.phone)}">${ic('phone', 's')}</a>` : ''}</div></div></section>
-   <div class="shopbar" id="chips"><label class="sbox sq">${ic('search')}<input type="search" id="shopQ" placeholder="${esc(S.lang === 'ar' ? 'ابحث في ' + L(sh, 'name') : L(sh, 'name') + ' durchsuchen')}" autocomplete="off" enterkeyhint="search"></label>${cats.length > 1 ? `<select id="shopCat" aria-label="${esc(S.lang === 'ar' ? 'القسم' : 'Kategorie')}"><option value="">${esc(S.lang === 'ar' ? 'كل الأقسام' : 'Alle Kategorien')}</option>${cats.map(c => `<option value="${esc(c.id)}">${esc(L(c, 'name'))}</option>`).join('')}</select>` : ''}</div>
+   <div class="shopbar" id="chips"><label class="sbox sq">${ic('search')}<input type="search" id="shopQ" placeholder="${esc(S.lang === 'ar' ? 'ابحث في ' + L(sh, 'name') : L(sh, 'name') + ' durchsuchen')}" autocomplete="off" enterkeyhint="search"></label>${cats.length > 1 && !TILE_SHOPS.includes(id) ? `<div class="cnav">${cats.map(c => `<button class="chip" data-jump="${esc(c.id)}">${esc(L(c, 'name'))}</button>`).join('')}</div>` : ''}${cats.length > 1 && TILE_SHOPS.includes(id) ? `<select id="shopCat" aria-label="${esc(S.lang === 'ar' ? 'القسم' : 'Kategorie')}"><option value="">${esc(S.lang === 'ar' ? 'كل الأقسام' : 'Alle Kategorien')}</option>${cats.map(c => `<option value="${esc(c.id)}">${esc(L(c, 'name'))}</option>`).join('')}</select>` : ''}</div>
    <div id="plist"></div>`);
   $('#hrsB').onclick = () => modal(`<button class="ib x" data-close>${ic('x')}</button><h3>${esc(t('hours'))}</h3><div class="note" style="margin-bottom:8px">${esc(L(sh, 'name'))}</div>${hrs}`);
   let cat = '';
@@ -531,11 +532,11 @@ function vShop(id) {
     const list = prods.filter(p => (!cat || p.category_id === cat) && words.every(w => hay.get(p.id).includes(w)));
     let html = '';
     if (words.length && !list.length) html = `<div class="empty">${ic('search')}<p>${esc(S.lang === 'ar' ? 'ما لقينا شي بهالاسم.' : 'Nichts gefunden.')}</p></div>`;
-    else if (!cat && !words.length && cats.length > 1 && cats.every(c => safeUrl(c.image_url))) {
+    else if (TILE_SHOPS.includes(id) && !cat && !words.length && cats.length > 1 && cats.every(c => safeUrl(c.image_url))) {
       html = `<div class="ctiles">${cats.map(c => `<button class="ctile" data-cat="${esc(c.id)}"><i style="${bgImg(c.image_url)}"></i><span>${esc(L(c, 'name'))}</span><small>${prods.filter(p => p.category_id === c.id).length}</small></button>`).join('')}</div>`;
     }
     else if (!cat && !words.length && cats.length) {
-      cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
+      cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat" id="cat-${esc(c.id)}">${c.image_url && TILE_SHOPS.includes(id) ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
       const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="${gcls}">${rest.map(prodCard).join('')}</div>`;
     } else if (cat && !words.length) { const cc = cats.find(c => c.id === cat) || {}; html = `<button class="cback" data-back>${ic('back', 's')} ${esc(t('allcats'))}</button><h2 class="cat">${cc.image_url ? `<i style="${bgImg(cc.image_url)}"></i>` : ''}${esc(L(cc, 'name'))}</h2>` + (list.length ? `<div class="${gcls}">${list.map(prodCard).join('')}</div>` : '');
     } else html = list.length ? `<div class="${gcls}" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
@@ -543,6 +544,7 @@ function vShop(id) {
     $$('#plist [data-back]').forEach(b => b.onclick = () => { cat = ''; if ($('#shopCat')) $('#shopCat').value = ''; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); });
     $$('#plist [data-cat]').forEach(t => t.onclick = () => { cat = t.dataset.cat; if ($('#shopCat')) $('#shopCat').value = cat; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); });
   };
+  $$('#chips [data-jump]').forEach(b => b.onclick = () => { const h = document.getElementById('cat-' + b.dataset.jump); if (!h) return; $$('#chips [data-jump]').forEach(x => x.classList.toggle('on', x === b)); window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' }); });
   let qt = 0;
   $('#shopQ').oninput = e => { q = e.target.value; clearTimeout(qt); qt = setTimeout(draw, 120); };
   if ($('#shopCat')) $('#shopCat').onchange = e => { cat = e.target.value; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); };
