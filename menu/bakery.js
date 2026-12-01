@@ -75,7 +75,7 @@
   }
 
   /* ---------- Bildschirm 2: Show ---------- */
-  const medal = (p) => (p ? `<div class="medal">${esc(p)}<small>€</small></div>` : '');
+  const medal = (p) => (p ? `<div class="medal${String(p).length > 4 ? ' long' : ''}">${esc(p)}<small>€</small></div>` : '');
   const hero = (x, k_ar, k_de, t) => ({ t: t || 6, cls: 'hero', html: `<div class="rays"></div><div class="glow"></div>${pic(x, 'hp spin')}<div class="steam"><i></i><i></i><i></i><i></i></div>
     <div class="tx">${rib(k_ar, k_de)}<h3 class="gt">${esc(x.ar)}</h3><h4 class="gt">${esc(x.de)}</h4>${x.sar ? `<p class="ar">${esc(x.sar)}</p>` : ''}${x.sde ? `<p class="l">${esc(x.sde)}</p>` : ''}</div>${medal(x.price)}` });
   const trio = (ar, de, list, note) => ({ t: 7, cls: 'trio', html: `<h3>${rib(ar, de)}</h3><div class="cards">${list.map((x, i) => `<div class="card frame" style="--i:${i}">${pic(x, 'spin')}<b>${esc(x.ar)}</b><em>${esc(x.de)}</em>${price(x.price)}</div>`).join('')}</div>${note ? `<div class="tnote">${note}</div>` : ''}` });
