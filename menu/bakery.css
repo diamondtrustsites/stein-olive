@@ -73,3 +73,6 @@
 .olv .panel.mini .row .pic{width:92px;height:72px}
 .mnote{padding-top:2px}.mnote b{font-size:17px}.mnote span{font-size:14px}
 .olv .panel.spec .row{grid-template-columns:150px 1fr auto}.olv .panel.spec .row .pic{width:150px;height:128px}
+.m9 .row.tile .pic{width:140px;height:100px}
+.m9 .row.tile .price{height:36px;font-size:22px;margin-top:2px}
+.olv .hero h3{font-size:112px}

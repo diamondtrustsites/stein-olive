@@ -6,40 +6,40 @@
   'use strict';
   const M = {
     manakish: [
-      { id: 'zaatar', ar: 'زعتر', de: 'Zaatar', price: '' },
-      { id: 'kaese', ar: 'جبنة', de: 'Käse', price: '' },
-      { id: 'zaatar-kaese', ar: 'زعتر وجبنة', de: 'Zaatar & Käse', price: '' },
-      { id: 'tomaten-zwiebeln', ar: 'بندورة وبصل', de: 'Tomaten & Zwiebeln', price: '' },
-      { id: 'muhammara', ar: 'محمرة', de: 'Muhammara', price: '' },
-      { id: 'muhammara-kaese', ar: 'محمرة وجبنة', de: 'Muhammara & Käse', price: '' },
-      { id: 'sucuk-kaese', ar: 'سجق وجبنة', de: 'Sucuk & Käse', price: '' },
-      { id: 'lahm-bi-ajin', ar: 'لحم بعجين', de: 'Lahm bi Ajin', price: '' },
-      { id: 'spinat', ar: 'سبانخ', de: 'Spinat', price: '' },
+      { id: 'zaatar', ar: 'زعتر', de: 'Zaatar', price: '5' },
+      { id: 'kaese', ar: 'جبنة', de: 'Käse', price: '5' },
+      { id: 'zaatar-kaese', ar: 'زعتر وجبنة', de: 'Zaatar & Käse', price: '5' },
+      { id: 'tomaten-zwiebeln', ar: 'بندورة وبصل', de: 'Tomaten & Zwiebeln', price: '3' },
+      { id: 'muhammara', ar: 'محمرة', de: 'Muhammara', price: '5' },
+      { id: 'muhammara-kaese', ar: 'محمرة وجبنة', de: 'Muhammara & Käse', price: '5,50' },
+      { id: 'sucuk-kaese', ar: 'سجق وجبنة', de: 'Sucuk & Käse', price: '5' },
+      { id: 'lahm-bi-ajin', ar: 'لحم بعجين', de: 'Lahm bi Ajin', price: '5' },
+      { id: 'spinat', ar: 'سبانخ', de: 'Spinat', price: '5' },
     ],
     specials: [
-      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '', sar: 'منقوشة زعتر مع لبنة كريمية، رمان وبقدونس', sde: 'Zaatar-Manoushe mit cremigem Labneh, Granatapfel & Petersilie' },
-      { id: 'duplex', ar: 'دوبلكس', de: 'Duplex', price: '', sar: 'منقوشة محشية جبنة بين طبقتين عجين وزعتر من فوق', sde: 'Gefüllt mit Käse zwischen zwei Teigschichten, Zaatar obendrauf' },
+      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '7', sar: 'منقوشة زعتر مع لبنة كريمية، رمان وبقدونس', sde: 'Zaatar-Manoushe mit cremigem Labneh, Granatapfel & Petersilie' },
+      { id: 'duplex', ar: 'دوبلكس', de: 'Duplex', price: '7', sar: 'منقوشة محشية جبنة بين طبقتين عجين وزعتر من فوق', sde: 'Gefüllt mit Käse zwischen zwei Teigschichten, Zaatar obendrauf' },
     ],
     pizza: [
-      { id: 'lebanese-pizza', ar: 'بيتزا لبنانية', de: 'Lebanese Pizza', price: '' },
-      { id: 'istanbul-34', ar: 'إسطنبول 34', de: 'Istanbul 34', price: '', sar: 'سجق وموزاريلا', sde: 'Sucuk & Mozzarella' },
-      { id: 'margherita', ar: 'مارغريتا', de: 'Pizza Margherita', price: '', sar: 'صلصة بندورة وموزاريلا', sde: 'Tomatensoße & Mozzarella' },
+      { id: 'lebanese-pizza', ar: 'بيتزا لبنانية', de: 'Lebanese Pizza', price: '9' },
+      { id: 'istanbul-34', ar: 'إسطنبول 34', de: 'Istanbul 34', price: '9', sar: 'سجق وموزاريلا', sde: 'Sucuk & Mozzarella' },
+      { id: 'margherita', ar: 'مارغريتا', de: 'Pizza Margherita', price: '9', sar: 'صلصة بندورة وموزاريلا', sde: 'Tomatensoße & Mozzarella' },
     ],
     sweet: [
-      { id: 'arishe-honig', ar: 'قريشة وعسل', de: 'Qarisheh & Honig', price: '', sar: 'جبنة قريشة وعسل', sde: 'Libanesischer Frischkäse & Honig' },
-      { id: 'arishe-honig-nutella', ar: 'قريشة وعسل ونوتيلا', de: 'Qarisheh, Honig & Nutella', price: '', sar: 'جبنة قريشة، عسل ونوتيلا', sde: 'Frischkäse, Honig & Nutella' },
-      { id: 'nutella-banane', ar: 'نوتيلا وموز', de: 'Nutella & Banane', price: '' },
+      { id: 'arishe-honig', ar: 'قريشة وعسل', de: 'Qarisheh & Honig', price: '8', sar: 'جبنة قريشة وعسل', sde: 'Libanesischer Frischkäse & Honig' },
+      { id: 'arishe-honig-nutella', ar: 'قريشة وعسل ونوتيلا', de: 'Qarisheh, Honig & Nutella', price: '8', sar: 'جبنة قريشة، عسل ونوتيلا', sde: 'Frischkäse, Honig & Nutella' },
+      { id: 'nutella-banane', ar: 'نوتيلا وموز', de: 'Nutella & Banane', price: '9' },
     ],
     mini: [
-      { id: 'mini-manakish', ar: 'ميني مناقيش', de: 'Mini-Manakish', price: '' },
-      { id: 'mini-fatayer', ar: 'ميني فطاير', de: 'Mini-Fatayer', price: '' },
-      { id: 'mini-pizza', ar: 'ميني بيتزا', de: 'Mini-Pizza', price: '' },
+      { id: 'mini-manakish', ar: 'ميني مناقيش', de: 'Mini-Manakish', price: '10' },
+      { id: 'mini-fatayer', ar: 'ميني فطاير', de: 'Mini-Fatayer', price: '10' },
+      { id: 'mini-pizza', ar: 'ميني بيتزا', de: 'Mini-Pizza', price: '10' },
     ],
-    mini_ar: '12 قطعة أو 1 كيلو · مشكّل أو حسب النوع', mini_de: '12 Stück oder 1 kg · gemischt oder nach Sorte',
+    mini_ar: 'السعر لـ 12 قطعة · مشكّل أو حسب النوع', mini_de: 'Preis für 12 Stück · gemischt oder nach Sorte',
   };
   // Angebote für Bildschirm 2. Leer = Szene entfällt.
   const OFFERS = [
-    { id: 'beirut-961', k_ar: 'خاص من بيت كرم', k_de: 'Spezialität des Hauses' },
+    { id: 'lahm-bi-ajin', ar: '1 كيلو لحم بعجين', de: '1 kg Lahm bi Ajin', price: '30', k_ar: 'للعزايم والعيلة', k_de: 'Für Familie & Gäste', sar: '30 لـ 35 قطعة بـ 30 يورو بس', sde: '30–35 Stück für nur 30 €' },
   ];
 
   const Q = new URLSearchParams(location.search);
@@ -84,6 +84,7 @@
   const H = (id, a, b) => hero(by(id), a, b);
   const SEQ = [
     ...OFFERS.map(offer),
+    H('beirut-961', 'خاص من بيت كرم', 'Spezialität des Hauses'),
     trio('مناقيش', 'Die Klassiker', [by('zaatar'), by('kaese'), by('zaatar-kaese')]),
     H('duplex', 'خاص من بيت كرم', 'Spezialität des Hauses'),
     trio('بيتزا', 'Pizza', M.pizza),
@@ -91,7 +92,6 @@
     trio('مناقيش حلوة', 'Süße Manakish', M.sweet),
     H('arishe-honig-nutella', 'حلو وسخن', 'Süß & warm'),
     trio('ميني معجنات', 'Mini-Gebäck', M.mini, `<b>${esc(M.mini_ar)}</b><span>${esc(M.mini_de)}</span>`),
-    H('lahm-bi-ajin', 'للجوعانين', 'Herzhaft'),
     trio('مناقيش', 'Manakish', [by('sucuk-kaese'), by('tomaten-zwiebeln'), by('spinat')]),
     brand(),
   ];
