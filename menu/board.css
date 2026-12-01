@@ -110,3 +110,40 @@ h1,h2,h3{font-family:Kufi,Plex,sans-serif;margin:0;font-weight:700}
 @keyframes barq{from{width:0}to{width:100%}}
 .vid .tk{animation-duration:var(--tkd,40s)}
 .vid.only-menu .bar{visibility:hidden}
+
+/* ===== Farbschema Oliv/Beige (body.olive): Hintergrund oliv, Schrift beige ===== */
+.olive{--bg:#3A4320;--ink:#F3E9D0;--mute:rgba(243,233,208,.74);--wheat:#F3E9D0;--gold:#F3E9D0;--olv:#3A4320}
+.olive .tv{background:radial-gradient(55% 60% at 50% 38%,rgba(243,233,208,.13),transparent 70%),linear-gradient(180deg,#4A552A 0%,#3A4320 62%,#46512A 63%,#2F361A 100%)}
+.olive .tv::after{background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(20,24,10,.5))}
+.olive .bar{background:rgba(243,233,208,.18)}
+.olive .tick{background:var(--ink);color:var(--olv)}
+.olive .mg h3{border-bottom-color:rgba(243,233,208,.35)}
+.olive .mr.hl{background:linear-gradient(90deg,rgba(243,233,208,.24),rgba(243,233,208,.03))}
+.olive .kk{background:rgba(243,233,208,.16);color:var(--ink)}
+.olive .htx h2{background-image:linear-gradient(100deg,var(--ink) 40%,#FFFFFF 50%,var(--ink) 60%)}
+.olive .badge{background:radial-gradient(circle at 35% 30%,#FFFBEF,var(--ink) 60%,#D9CBA6);color:var(--olv)}
+.olive .brand .url{background:var(--ink);color:var(--olv)}
+.olive .mfoot{background:rgba(243,233,208,.08)}
+.olive.vid .fx i{background:rgba(243,233,208,.5);box-shadow:0 0 1.4vh rgba(243,233,208,.45)}
+.olive.vid .fx .sw{background:linear-gradient(100deg,transparent,rgba(243,233,208,.07),transparent)}
+.olive .vid .hpic::before,.olive.vid .hpic::before{background:radial-gradient(closest-side,rgba(243,233,208,.22),transparent)}
+.olive.vid .ti::before{background:radial-gradient(closest-side,rgba(243,233,208,.16),transparent)}
+.olive.vid .kk{animation:up .7s forwards,kko 2.4s 1s ease-in-out infinite}
+@keyframes kko{50%{background:rgba(243,233,208,.3)}}
+.olive.vid .tt{animation:up .7s both,shine3 3s 1s ease-in-out infinite}
+@keyframes shine3{50%{text-shadow:0 0 3vh rgba(243,233,208,.5)}}
+/* Falafel-Karte: Bilder quer (Sandwiches) */
+.fk .mr .mt{width:13vh;height:8.5vh}
+.fk .mn b{font-size:2.7vh}
+.hero .htx p.ar{text-align:left;direction:rtl}
+.badge{display:inline-flex;align-items:center;justify-content:center}
+.fk .mcols{align-content:start}
+.fk .mr{padding:.9vh .8vw}
+.fk .mr .mt{width:17vh;height:11vh}
+.fk .mn b{font-size:3.1vh}.fk .mn span{font-size:2.6vh}
+.fk .mr .pr{font-size:3.8vh}
+.vid .fk .mr .mt{animation:bob 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
+@keyframes bob{50%{transform:translateY(-.8vh) rotate(-3deg)}}
+.fk .mr.hl .mt{transform:scale(1.12)}
+.olive .htx h2{text-shadow:none}
+.olive .hd img{height:11vh}
