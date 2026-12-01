@@ -1,0 +1,54 @@
+/* Bäckerei-Bildschirme: Oliv dunkel & Beige (baut auf falafel.css auf) */
+.olv{--ink:#F6EEDB;--dark:#2E3415;
+ --gold:linear-gradient(180deg,#FFFBF0 0%,#F3E7CB 35%,#D9C59A 60%,#F1E4C4 80%,#B9A274 100%);
+ --goldh:linear-gradient(100deg,#8E7A50 0%,#E7D7B2 22%,#FFF9EA 45%,#D8C497 65%,#EFE2C1 82%,#8E7A50 100%)}
+.olv,.olv html{background:#1E2410}
+.olv .stage{color:var(--ink);background:
+ radial-gradient(60% 55% at 50% 45%,rgba(200,210,140,.16),transparent 70%),
+ radial-gradient(40% 40% at 85% 8%,rgba(246,238,219,.10),transparent 70%),
+ repeating-linear-gradient(115deg,transparent 0 140px,rgba(246,238,219,.025) 140px 142px,transparent 142px 300px),
+ linear-gradient(160deg,#3B4419 0%,#2A3112 55%,#1D2309 100%)}
+.olv .stage::after{background:radial-gradient(120% 95% at 50% 50%,transparent 60%,rgba(10,12,4,.7))}
+.olv .frame{background:linear-gradient(#263012,#20280E) padding-box,var(--goldh) border-box;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 28px rgba(246,238,219,.12),inset 0 0 40px rgba(246,238,219,.05)}
+.olv .frame::before{border-color:rgba(246,238,219,.28)}
+.olv .ribbon{color:var(--dark)}
+.olv .price{background:linear-gradient(#20280E,#20280E) padding-box,var(--goldh) border-box;box-shadow:0 0 14px rgba(246,238,219,.18)}
+.olv .row .nm em,.olv .card em{color:#E3D3AE}
+.olv .row .nm small{color:rgba(246,238,219,.72)}
+.olv .row.hl{background:linear-gradient(90deg,rgba(246,238,219,0),rgba(246,238,219,.14),rgba(246,238,219,0))}
+.olv .m-head h1,.olv .hero h3,.olv .brand h3{filter:drop-shadow(0 4px 0 #1A2008) drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.olv .m-head h2{filter:drop-shadow(0 3px 0 #1A2008)}
+.olv .fx i{background:#FFF4D6;box-shadow:0 0 10px #F3E3B8}
+.olv .shine{background:linear-gradient(100deg,transparent 40%,rgba(255,248,225,.07) 50%,transparent 60%) -100% 0/60% 100% no-repeat}
+.olv .medal{background:radial-gradient(circle at 35% 30%,#FFFDF5,#EDE0BF 45%,#A88F5E 85%);box-shadow:0 0 0 6px #20280E,0 0 0 10px #D8C497,0 20px 50px rgba(0,0,0,.6),0 0 60px rgba(246,238,219,.25)}
+.olv .hero .glow{background:radial-gradient(closest-side,rgba(246,238,219,.22),transparent)}
+.olv .hero p{color:rgba(246,238,219,.85)}
+.olv .brand p{color:#E3D3AE}
+.logo.bk,.lg.bk{background-image:url(../logo.png)!important}
+.m-head .logo.bk{width:230px;height:200px}
+.s-top .logo.bk{width:150px;height:110px}
+/* Karte: 3 Spalten */
+.m-grid.bk3{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.m-grid .col{display:flex;flex-direction:column;gap:42px;min-height:0}
+.m-grid .col>.panel{flex:1;position:relative}
+.m9 .row{grid-template-columns:86px 1fr auto}.m9 .row .pic{width:86px;height:62px}
+.panel .row .pic{animation:rot var(--rot,30s) linear infinite}
+.mnote{text-align:center;padding:6px 8px 0;line-height:1.35}.mnote b{display:block;font-size:19px;direction:rtl}.mnote span{font-family:Playfair;font-size:16px;color:#E3D3AE}
+@keyframes rot{to{rotate:360deg}}
+/* Show: mehr Bewegung */
+.rays{position:absolute;left:-200px;top:-260px;width:1400px;height:1400px;border-radius:50%;pointer-events:none;opacity:.55;
+ background:repeating-conic-gradient(from 0deg,rgba(246,238,219,.07) 0 6deg,transparent 6deg 18deg);
+ -webkit-mask:radial-gradient(closest-side,#000 20%,transparent 70%);mask:radial-gradient(closest-side,#000 20%,transparent 70%);animation:rot 40s linear infinite}
+.brand .rays{left:260px;top:-160px}
+.hero .hp.spin{animation:hpin 1.2s cubic-bezier(.2,1.1,.3,1) both,kb 6s ease-in-out both,rot 24s linear infinite}
+.card .pic.spin{animation:tin2 .9s cubic-bezier(.2,1.2,.3,1) both,rot 20s linear infinite;animation-delay:calc(.2s + var(--i)*.2s),0s}
+@keyframes tin2{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.steam{position:absolute;left:420px;top:150px;width:300px;height:260px;pointer-events:none}
+.steam i{position:absolute;bottom:0;width:34px;height:200px;border-radius:50%;background:linear-gradient(0deg,rgba(255,250,235,.28),transparent);filter:blur(12px);animation:smk 3.6s ease-in-out infinite}
+.steam i:nth-child(1){left:10%}.steam i:nth-child(2){left:38%;animation-delay:.9s}.steam i:nth-child(3){left:64%;animation-delay:1.8s}.steam i:nth-child(4){left:86%;animation-delay:2.7s}
+@keyframes smk{0%{transform:translateY(60px);opacity:0}30%{opacity:1}100%{transform:translateY(-110px) scaleX(1.8);opacity:0}}
+.hero .tx h3{animation:up .7s .25s cubic-bezier(.2,.8,.2,1) forwards,bob 4s 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tnote{position:absolute;left:0;right:0;bottom:104px;text-align:center;line-height:1.3;animation:up .7s .9s both}.tnote b{display:block;font-size:30px;direction:rtl}.tnote span{font-family:Playfair;font-size:24px;color:#E3D3AE}
+.trio .cards{bottom:200px}
+.card .pic{height:330px}

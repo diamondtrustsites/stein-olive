@@ -5,7 +5,7 @@
   'use strict';
   const q = new URLSearchParams(location.search).get('s'); const s = ['2', '3', '4'].includes(q) ? q : '1';
   const v = document.getElementById('v');
-  const fallback = () => location.replace(s === '3' ? 'falafel.html?s=1' : s === '4' ? 'falafel.html?s=2' : 'manakish.html?s=' + s);
+  const fallback = () => location.replace(s === '3' ? 'falafel.html?s=1' : s === '4' ? 'falafel.html?s=2' : 'bakery.html?s=' + s);
   v.addEventListener('error', fallback);
   v.src = 'video/bildschirm-' + s + '.mp4';
   const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
