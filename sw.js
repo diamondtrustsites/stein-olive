@@ -1,4 +1,4 @@
-const C='so-v33';const SHELL=['./','index.html','style.css?v=32','config.js?v=32','app.js?v=32','admin.js?v=32','boot.js?v=32','logo.png','logo-dark.png','lib/supabase.js','lib/qrcode.js'];
+const C='so-v34';const SHELL=['./','index.html','style.css?v=33','config.js?v=33','app.js?v=33','admin.js?v=33','boot.js?v=33','logo.png','logo-dark.png','lib/supabase.js','lib/qrcode.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

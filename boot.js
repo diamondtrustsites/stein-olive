@@ -4,10 +4,8 @@
   catch (e) { document.documentElement.style.display = 'none'; return; }
   var appKind = document.documentElement.getAttribute('data-app'); // 'team' | 'fahrer' | null (Kunden-Seite)
   try {
-    if (!appKind && /\/$/.test(location.pathname)) {
-      // Kunden-App liegt unter /index.html, damit Team- und Fahrer-App eigene Apps auf dem Handy sein können.
-      history.replaceState(null, '', location.pathname + 'index.html' + location.search + location.hash);
-    }
+    // Kunden-Seite: kein "index.html" in der Adresse anzeigen.
+    if (!appKind && /\/index\.html$/i.test(location.pathname)) history.replaceState(null, '', location.pathname.replace(/index\.html$/i, '') + location.search + location.hash);
     if (appKind && !/^#\/./.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + (appKind === 'fahrer' ? '#/driver' : '#/team'));
   } catch (_) {}
   if (appKind) {
