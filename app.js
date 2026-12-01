@@ -1,6 +1,7 @@
 /* Stein & Olive by Karam – Online-Bestellsystem: Kundenbereich + gemeinsamer Kern */
 (function () {
 'use strict';
+try { if (/\/index\.html$/i.test(location.pathname)) history.replaceState(history.state, '', location.pathname.replace(/index\.html$/i, '') + location.search + location.hash); } catch (_) {}
 const CFG = window.SO_CONFIG;
 const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: document.documentElement.getAttribute('data-app') === 'fahrer' ? 'so-driver-auth' : 'so-staff-auth' } });
 // customer-only calls always go out anonymously, even when staff is logged in on the same device
@@ -499,8 +500,6 @@ function vHome() {
     </div></section>
    ${s.orders_paused ? `<div class="ann warn">${ic('clock', 's')} ${esc(LL(s.pause_ar, s.pause_de) || t('paused'))}</div>` : ann ? `<div class="ann">${esc(ann)}</div>` : ''}
    <section class="hm-psg" id="psg"><div class="hm-h"><h2>${esc(t('hm_psg'))}</h2></div><div class="arches">${arches}</div></section>
-   ${featHtml}
-   ${rails}
    <section class="hm-info"><div class="info-c"><h3>${ic('truck', 's')} ${esc(t('deliv'))}</h3><p>${fees.length ? `${esc(t('hm_fee'))} ${money(Math.min(...fees))}${mins.length ? ` · ${esc(t('minorder'))} ${money(Math.min(...mins))}` : ''}` : esc(t('hm_nodeliv'))}</p></div>
      <div class="info-c"><h3>${ic('pin', 's')} ${esc(t('pickup'))}</h3><p>${esc(s.address || '')}</p><a class="lnk" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address || 'Steintorweg 4 Hamburg')}">${esc(t('hm_map'))}</a></div>
      <div class="info-c"><h3>${ic('chat', 's')} ${esc(t('contact'))}</h3>${s.phone ? `<p><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>` : ''}${s.whatsapp ? `<p><a target="_blank" rel="noopener noreferrer" href="https://wa.me/${esc(waNum(s.whatsapp))}">WhatsApp</a></p>` : ''}</div></section>`, { tab: 'home' });
