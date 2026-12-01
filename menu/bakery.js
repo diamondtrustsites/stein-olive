@@ -6,40 +6,40 @@
   'use strict';
   const M = {
     manakish: [
-      { id: 'zaatar', ar: 'زعتر', de: 'Zaatar', price: '5' },
-      { id: 'kaese', ar: 'جبنة', de: 'Käse', price: '5' },
-      { id: 'zaatar-kaese', ar: 'زعتر وجبنة', de: 'Zaatar & Käse', price: '5' },
-      { id: 'tomaten-zwiebeln', ar: 'بندورة وبصل', de: 'Tomaten & Zwiebeln', price: '3' },
-      { id: 'muhammara', ar: 'محمرة', de: 'Muhammara', price: '5' },
-      { id: 'muhammara-kaese', ar: 'محمرة وجبنة', de: 'Muhammara & Käse', price: '5,50' },
-      { id: 'sucuk-kaese', ar: 'سجق وجبنة', de: 'Sucuk & Käse', price: '5' },
-      { id: 'lahm-bi-ajin', ar: 'لحم بعجين', de: 'Lahm bi Ajin', price: '5' },
-      { id: 'spinat', ar: 'سبانخ', de: 'Spinat', price: '5' },
+      { id: 'zaatar', ar: 'زعتر', de: 'Zaatar', price: '4,99' },
+      { id: 'kaese', ar: 'جبنة', de: 'Käse', price: '4,99' },
+      { id: 'zaatar-kaese', ar: 'زعتر وجبنة', de: 'Zaatar & Käse', price: '4,99' },
+      { id: 'tomaten-zwiebeln', ar: 'بندورة وبصل', de: 'Tomaten & Zwiebeln', price: '2,99' },
+      { id: 'muhammara', ar: 'محمرة', de: 'Muhammara', price: '4,99' },
+      { id: 'muhammara-kaese', ar: 'محمرة وجبنة', de: 'Muhammara & Käse', price: '5,49' },
+      { id: 'sucuk-kaese', ar: 'سجق وجبنة', de: 'Sucuk & Käse', price: '4,99' },
+      { id: 'lahm-bi-ajin', ar: 'لحم بعجين', de: 'Lahm bi Ajin', price: '4,99' },
+      { id: 'spinat', ar: 'سبانخ', de: 'Spinat', price: '4,99' },
     ],
     specials: [
-      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '7', sar: 'منقوشة زعتر مع لبنة كريمية، رمان وبقدونس', sde: 'Zaatar-Manoushe mit cremigem Labneh, Granatapfel & Petersilie' },
-      { id: 'duplex', ar: 'دوبلكس', de: 'Duplex', price: '7', sar: 'منقوشة محشية جبنة بين طبقتين عجين وزعتر من فوق', sde: 'Gefüllt mit Käse zwischen zwei Teigschichten, Zaatar obendrauf' },
+      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '6,99', sar: 'منقوشة زعتر مع لبنة كريمية، رمان وبقدونس', sde: 'Zaatar-Manoushe mit cremigem Labneh, Granatapfel & Petersilie' },
+      { id: 'duplex', ar: 'دوبلكس', de: 'Duplex', price: '6,99', sar: 'منقوشة محشية جبنة بين طبقتين عجين وزعتر من فوق', sde: 'Gefüllt mit Käse zwischen zwei Teigschichten, Zaatar obendrauf' },
     ],
     pizza: [
-      { id: 'lebanese-pizza', ar: 'بيتزا لبنانية', de: 'Lebanese Pizza', price: '9' },
-      { id: 'istanbul-34', ar: 'إسطنبول 34', de: 'Istanbul 34', price: '9', sar: 'سجق وموزاريلا', sde: 'Sucuk & Mozzarella' },
-      { id: 'margherita', ar: 'مارغريتا', de: 'Pizza Margherita', price: '9', sar: 'صلصة بندورة وموزاريلا', sde: 'Tomatensoße & Mozzarella' },
+      { id: 'lebanese-pizza', ar: 'بيتزا لبنانية', de: 'Lebanese Pizza', price: '8,99' },
+      { id: 'istanbul-34', ar: 'إسطنبول 34', de: 'Istanbul 34', price: '8,99', sar: 'سجق وموزاريلا', sde: 'Sucuk & Mozzarella' },
+      { id: 'margherita', ar: 'مارغريتا', de: 'Pizza Margherita', price: '8,99', sar: 'صلصة بندورة وموزاريلا', sde: 'Tomatensoße & Mozzarella' },
     ],
     sweet: [
-      { id: 'arishe-honig', ar: 'قريشة وعسل', de: 'Qarisheh & Honig', price: '8', sar: 'جبنة قريشة وعسل', sde: 'Libanesischer Frischkäse & Honig' },
-      { id: 'arishe-honig-nutella', ar: 'قريشة وعسل ونوتيلا', de: 'Qarisheh, Honig & Nutella', price: '8', sar: 'جبنة قريشة، عسل ونوتيلا', sde: 'Frischkäse, Honig & Nutella' },
-      { id: 'nutella-banane', ar: 'نوتيلا وموز', de: 'Nutella & Banane', price: '9' },
+      { id: 'arishe-honig', ar: 'قريشة وعسل', de: 'Qarisheh & Honig', price: '7,99', sar: 'جبنة قريشة وعسل', sde: 'Libanesischer Frischkäse & Honig' },
+      { id: 'arishe-honig-nutella', ar: 'قريشة وعسل ونوتيلا', de: 'Qarisheh, Honig & Nutella', price: '7,99', sar: 'جبنة قريشة، عسل ونوتيلا', sde: 'Frischkäse, Honig & Nutella' },
+      { id: 'nutella-banane', ar: 'نوتيلا وموز', de: 'Nutella & Banane', price: '8,99' },
     ],
     mini: [
-      { id: 'mini-manakish', ar: 'ميني مناقيش', de: 'Mini-Manakish', price: '10' },
-      { id: 'mini-fatayer', ar: 'ميني فطاير', de: 'Mini-Fatayer', price: '10' },
-      { id: 'mini-pizza', ar: 'ميني بيتزا', de: 'Mini-Pizza', price: '10' },
+      { id: 'mini-manakish', ar: 'ميني مناقيش', de: 'Mini-Manakish · pro Stück', price: '1,99', sar: 'بالقطعة' },
+      { id: 'mini-fatayer', ar: 'ميني فطاير', de: 'Mini-Fatayer · pro Stück', price: '1,99', sar: 'بالقطعة' },
+      { id: 'mini-pizza', ar: 'ميني بيتزا', de: 'Mini-Pizza · 12 Stück', price: '9,99', sar: '12 قطعة' },
     ],
-    mini_ar: 'السعر لـ 12 قطعة · مشكّل أو حسب النوع', mini_de: 'Preis für 12 Stück · gemischt oder nach Sorte',
+    mini_ar: 'ميني مناقيش وفطاير بالقطعة · ميني بيتزا 12 قطعة', mini_de: 'Manakish & Fatayer pro Stück · Mini-Pizza 12 Stück',
   };
   // Angebote für Bildschirm 2. Leer = Szene entfällt.
   const OFFERS = [
-    { id: 'lahm-bi-ajin', ar: '1 كيلو لحم بعجين', de: '1 kg Lahm bi Ajin', price: '30', k_ar: 'للعزايم والعيلة', k_de: 'Für Familie & Gäste', sar: '30 لـ 35 قطعة بـ 30 يورو بس', sde: '30–35 Stück für nur 30 €' },
+    { id: 'lahm-bi-ajin', ar: '1 كيلو لحم بعجين', de: '1 kg Lahm bi Ajin', price: '29,99', k_ar: 'للعزايم والعيلة', k_de: 'Für Familie & Gäste', sar: '30 لـ 35 قطعة بـ 29,99 يورو بس', sde: '30–35 Stück für nur 29,99 €' },
   ];
 
   const Q = new URLSearchParams(location.search);
@@ -69,7 +69,7 @@
       <div class="m-grid bk3">
         <div class="col"><section class="panel frame m9">${rib('مناقيش', 'Manakish')}<div class="tiles">${M.manakish.map((x) => `<div class="row tile">${pic(x)}<b>${esc(x.ar)}</b><em>${esc(x.de)}</em>${price(x.price)}</div>`).join('')}</div></section></div>
         <div class="col">${panel('خاص من بيت كرم', 'Spezialitäten', M.specials, 'spec')}${panel('بيتزا', 'Pizza', M.pizza, 'nosub')}</div>
-        <div class="col">${panel('مناقيش حلوة', 'Süße Manakish', M.sweet, 'nosub')}${panel('ميني معجنات', 'Mini-Gebäck', M.mini, 'mini', `<div class="mnote"><b>${esc(M.mini_ar)}</b><span>${esc(M.mini_de)}</span></div>`)}</div>
+        <div class="col">${panel('مناقيش حلوة', 'Süße Manakish', M.sweet, 'nosub')}${panel('ميني معجنات', 'Mini-Gebäck', M.mini, 'mini nosub', `<div class="mnote"><b>${esc(M.mini_ar)}</b><span>${esc(M.mini_de)}</span></div>`)}</div>
       </div>
       <div class="m-foot">${rib('اطلب أونلاين ومنوصّلك', 'Online bestellen · stein-olive.de')}</div>`;
   }
