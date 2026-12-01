@@ -345,8 +345,13 @@ function drawer() {
 /* ---------- product card ---------- */
 function priceLabel(p) { return money(p.price) + (p.unit === 'kg' ? ` <small>${t('perkg')}</small>` : ''); }
 function priceText(p) { return money(p.price) + (p.unit === 'kg' ? ' ' + t('perkg') : ''); }
+const NOIMG_SHOPS = ['supermarkt'];
+const noImg = p => NOIMG_SHOPS.includes(p && p.shop_id);
 function prodCard(p) {
   const off = soldOut(p); const sh = shopById(p.shop_id) || {};
+  if (noImg(p)) return `<div class="pc row${off ? ' off' : ''}" data-p="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(L(p, 'name'))}">
+    <div class="bd"><div class="nm">${esc(L(p, 'name'))}</div><div class="pr">${priceLabel(p)}</div>${off ? `<div class="tags"><span class="tag x">${esc(t('outstock'))}</span></div>` : ''}</div>
+    <button class="qa" data-qa="${esc(p.id)}" aria-label="${esc(t('addcart'))}">${ic('plus')}</button></div>`;
   return `<div class="pc${off ? ' off' : ''}" data-p="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(L(p, 'name'))}">
    <div class="im" style="${bgImg(p.image_url)}">${p.image_url ? '' : shopIc(sh.type)}</div>
    <div class="tags">${off ? `<span class="tag x">${esc(t('outstock'))}</span>` : ''}${p.halal ? `<span class="tag h">${esc(t('halal'))}</span>` : ''}${p.cooled ? `<span class="tag c">${ic('snow', 's')}</span>` : ''}</div>
@@ -374,7 +379,7 @@ function productSheet(pid, editIdx) {
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const showWeight = p.unit === 'kg' && ['butcher', 'deli', 'sweets'].includes(sh.type);
   const html = `<button class="ib x" data-close aria-label="${esc(t('back'))}">${ic('x')}</button>
-   ${safeUrl(p.image_url) ? `<img class="pim" src="${esc(safeUrl(p.image_url))}" alt="">` : ''}
+   ${!noImg(p) && safeUrl(p.image_url) ? `<img class="pim" src="${esc(safeUrl(p.image_url))}" alt="">` : ''}
    <div class="note">${esc(L(sh, 'name'))}</div>
    <h3>${esc(L(p, 'name'))}</h3>
    ${L(p, 'desc') ? `<p style="margin:4px 0 8px;color:var(--ink2)">${esc(L(p, 'desc'))}</p>` : ''}
@@ -517,13 +522,14 @@ function vShop(id) {
    <div id="plist"></div>`);
   $('#hrsB').onclick = () => modal(`<button class="ib x" data-close>${ic('x')}</button><h3>${esc(t('hours'))}</h3><div class="note" style="margin-bottom:8px">${esc(L(sh, 'name'))}</div>${hrs}`);
   let cat = '';
+  const gcls = NOIMG_SHOPS.includes(id) ? 'grid rows' : 'grid';
   const draw = () => {
     const list = prods.filter(p => !cat || p.category_id === cat);
     let html = '';
     if (!cat && cats.length) {
-      cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="grid">${l.map(prodCard).join('')}</div>`; });
-      const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="grid">${rest.map(prodCard).join('')}</div>`;
-    } else html = list.length ? `<div class="grid" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
+      cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
+      const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="${gcls}">${rest.map(prodCard).join('')}</div>`;
+    } else html = list.length ? `<div class="${gcls}" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
     $('#plist').innerHTML = html; bindCards($('#plist'));
   };
   $$('#chips .chip').forEach(b => b.onclick = () => { $$('#chips .chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); cat = b.dataset.c; draw(); });

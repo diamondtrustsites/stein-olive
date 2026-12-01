@@ -855,3 +855,18 @@ body.tvmode{background:#14160F;color:#F1ECDF;overflow:hidden}
 .tv2-empty{font-size:6vh;color:#8E8A7C;text-align:center;padding-top:20vh}
 /* Fernseher hochkant */
 @media (orientation:portrait){.tv2-b{flex-direction:column-reverse}.tv2-hero{width:100%;height:32%}.tv2-list{columns:1}}
+
+/* supermarket: compact list without images */
+.grid.rows{grid-template-columns:1fr;gap:8px}
+@media(min-width:700px){.grid.rows{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.grid.rows{grid-template-columns:repeat(3,1fr)}}
+.pc.row{flex-direction:row;align-items:center;min-height:68px;border-radius:14px}
+.pc.row .bd{padding:12px 14px;padding-inline-end:62px;gap:2px}
+.pc.row .nm{font-size:15px;line-height:1.35}
+.pc.row .pr{margin-top:2px;padding-top:0}
+.pc.row .qa{top:50%;transform:translateY(-50%);inset-inline-end:12px}
+.pc.row .tags{position:static;margin-top:4px}
+.rail .pc.row{height:100%}
+/* category bar: keep it below the floating header */
+.wrap.gl .chips{top:96px;padding:10px 16px;margin:0 -16px;box-shadow:0 1px 0 var(--line)}
+.chip{flex:0 0 auto}
