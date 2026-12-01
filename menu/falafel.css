@@ -1,0 +1,128 @@
+/* Falafel Ala Kaifak – Menü-Bildschirme im Stil der gedruckten Karte: Schwarz & Gold */
+@font-face{font-family:Lalezar;src:url(../fonts/fk-lalezar.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:200 1000;src:url(../fonts/fk-cairo.woff2) format('woff2')}
+@font-face{font-family:Playfair;font-weight:400 900;src:url(../fonts/fk-playfair.woff2) format('woff2')}
+@font-face{font-family:Playfair;font-style:italic;font-weight:400 900;src:url(../fonts/fk-playfair-i.woff2) format('woff2')}
+:root{--g1:#FFF3C4;--g2:#F4CB63;--g3:#C9902C;--g4:#8A5A17;--ink:#FFF7E3;--dark:#2A1904;
+ --gold:linear-gradient(180deg,#FFF6CF 0%,#F7D676 28%,#D9A23A 55%,#F6D57C 78%,#B47A1F 100%);
+ --goldh:linear-gradient(100deg,#8A5A17 0%,#E9BC55 22%,#FFF0B5 45%,#D7A03A 65%,#F6D57C 82%,#8A5A17 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:var(--ink);font-family:Cairo,sans-serif;
+ background:radial-gradient(60% 55% at 50% 45%,rgba(120,80,20,.20),transparent 70%),radial-gradient(40% 40% at 85% 10%,rgba(201,144,44,.12),transparent 70%),
+ repeating-linear-gradient(115deg,transparent 0 140px,rgba(255,215,140,.025) 140px 142px,transparent 142px 300px),
+ repeating-linear-gradient(35deg,transparent 0 220px,rgba(255,215,140,.02) 220px 221px,transparent 221px 400px),#060504}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 50%,transparent 60%,rgba(0,0,0,.75));z-index:5}
+.gt{background:var(--gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.ar{direction:rtl}
+.lat{font-family:Playfair,serif}
+/* Goldrahmen */
+.frame{position:relative;border:3px solid transparent;border-radius:26px;
+ background:linear-gradient(#0A0806,#0A0806) padding-box,var(--goldh) border-box;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 28px rgba(232,180,80,.22),inset 0 0 40px rgba(232,180,80,.08)}
+.frame::before{content:"";position:absolute;inset:7px;border:1px solid rgba(246,213,124,.35);border-radius:20px;pointer-events:none}
+.ribbon{display:inline-flex;align-items:center;gap:14px;padding:6px 34px;border-radius:14px;background:var(--goldh);color:var(--dark);box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6);white-space:nowrap}
+.ribbon b{font-family:Cairo;font-weight:900}
+.ribbon i{font-family:Playfair;font-style:normal;font-weight:800}
+.pic{background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.price{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:96px;height:58px;padding:0 16px;border-radius:30px;border:3px solid transparent;
+ background:linear-gradient(#120D06,#120D06) padding-box,var(--goldh) border-box;font-family:Playfair,serif;font-weight:900;font-size:34px;white-space:nowrap;font-variant-numeric:lining-nums;box-shadow:0 0 14px rgba(232,180,80,.25)}
+.price span{background:var(--gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* Oliven-Zweige */
+.branch{position:absolute;width:260px;height:150px;z-index:4;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.7))}
+/* Goldstaub */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.fx i{position:absolute;bottom:-20px;left:calc(var(--x)*1%);width:calc(var(--s)*6px);height:calc(var(--s)*6px);border-radius:50%;background:#FFD97A;box-shadow:0 0 10px #FFC94D;opacity:0;animation:dust calc(var(--d)*1s) linear infinite;animation-delay:calc(var(--w)*-1s)}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}12%{opacity:.85}100%{transform:translate(70px,-1120px);opacity:0}}
+.shine{position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(100deg,transparent 40%,rgba(255,235,170,.07) 50%,transparent 60%) -100% 0/60% 100% no-repeat;animation:sweep var(--swd,10s) ease-in-out infinite}
+@keyframes sweep{0%,50%{background-position:-100% 0}100%{background-position:220% 0}}
+
+/* ================= Bildschirm 1: ganze Karte ================= */
+.m-head{position:absolute;left:0;right:0;top:0;height:232px;display:flex;align-items:center;justify-content:center;z-index:3}
+.m-head .logo{position:absolute;left:46px;top:14px;width:200px;height:200px;background:url(img/r-logo.webp) center/contain no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.8))}
+.m-head .tt{text-align:center;line-height:1}
+.m-head h1{font-family:Lalezar;font-weight:400;font-size:112px;line-height:1.05;filter:drop-shadow(0 4px 0 #3B2406) drop-shadow(0 10px 18px rgba(0,0,0,.8))}
+.m-head h2{font-family:Playfair;font-style:italic;font-weight:800;font-size:50px;margin-top:-6px;filter:drop-shadow(0 3px 0 #3B2406)}
+.m-head .ribbon{margin-top:10px;font-size:30px;padding:2px 40px}
+.m-head .r-url{position:absolute;right:56px;top:150px;font-family:Playfair;font-weight:800;font-size:30px}
+.m-grid{position:absolute;left:30px;right:30px;top:256px;bottom:98px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.1fr) minmax(0,.95fr) minmax(0,.92fr);gap:20px;z-index:3}
+.panel{padding:56px 18px 14px;display:flex;flex-direction:column}
+.panel>.ribbon{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:28px;padding:0 24px}
+.panel>.ribbon i{font-size:23px}
+.rows{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.row{position:relative;display:grid;grid-template-columns:104px 1fr auto;align-items:center;gap:12px;padding:4px 6px;border-radius:14px}
+.row+.row::before{content:"";position:absolute;left:10px;right:10px;top:-2px;height:1.5px;background:linear-gradient(90deg,transparent,rgba(246,213,124,.55),transparent)}
+.row .pic{width:104px;height:72px}
+.row .nm{min-width:0;line-height:1.15}
+.row .nm b{display:block;font-family:Cairo;font-weight:800;font-size:24px;line-height:1.2;direction:rtl;text-align:right;color:var(--ink)}
+.row .nm em{display:block;font-family:Playfair;font-style:normal;font-weight:700;font-size:17px;color:#EED493;text-align:right}
+.row .nm small{display:block;font-size:15px;color:rgba(255,247,227,.75);direction:rtl;text-align:right;line-height:1.3}
+.row .nm small.l{direction:ltr;font-family:Playfair}
+.row .price{min-width:80px;height:48px;font-size:27px;padding:0 12px}
+.row.hl{background:linear-gradient(90deg,rgba(246,213,124,.0),rgba(246,213,124,.16),rgba(246,213,124,.0))}
+.row.hl .pic{transform:scale(1.12)}
+.row .pic{transition:transform .6s}
+.tall .row{grid-template-columns:120px 1fr auto}
+.tall .row .pic{width:120px;height:86px}
+.m-foot{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;z-index:3}
+.m-foot .ribbon{font-size:30px;padding:0 44px}
+.m-foot .ribbon i{font-size:25px}
+
+/* ================= Bildschirm 2: Essen-Show ================= */
+.s-top{position:absolute;left:40px;top:26px;display:flex;align-items:center;gap:18px;z-index:7}
+.s-top .logo{width:120px;height:120px;background:url(img/r-logo.webp) center/contain no-repeat;filter:drop-shadow(0 6px 12px rgba(0,0,0,.8))}
+.s-top b{font-family:Lalezar;font-weight:400;font-size:56px;line-height:1}
+.s-top em{display:block;font-family:Playfair;font-style:italic;font-weight:800;font-size:28px}
+.s-bot{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;z-index:7}
+.s-bot .ribbon{font-size:32px;padding:4px 46px}
+.s-bot .ribbon i{font-size:26px}
+.s-frame{position:absolute;left:24px;right:24px;top:24px;bottom:24px;border-radius:34px;z-index:2;pointer-events:none;border:3px solid transparent;
+ background:linear-gradient(transparent,transparent) padding-box,var(--goldh) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+#st{position:absolute;inset:0;z-index:3}
+.sc{position:absolute;inset:0;animation:vin 1s cubic-bezier(.2,.8,.2,1) both}
+.sc.out{animation:vout .8s ease both}
+@keyframes vin{from{opacity:0;transform:scale(1.06);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes vout{to{opacity:0;transform:scale(.95);filter:blur(8px)}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(0) rotate(-30deg)}to{opacity:1;transform:rotate(-8deg)}}
+/* Held */
+.hero .hp{position:absolute;left:70px;top:150px;width:1000px;height:780px;animation:hpin 1.2s cubic-bezier(.2,1.1,.3,1) both,kb 6s ease-in-out both}
+@keyframes hpin{from{opacity:0;transform:translateX(-300px) rotate(-14deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes kb{to{scale:1.07}}
+.hero .glow{position:absolute;left:150px;top:230px;width:840px;height:640px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,203,99,.28),transparent);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.08);opacity:.65}}
+.hero .tx{position:absolute;right:90px;top:190px;width:760px;text-align:right}
+.hero .tx>*{opacity:0;animation:up .7s cubic-bezier(.2,.8,.2,1) forwards}
+.hero .tx>:nth-child(2){animation-delay:.25s}.hero .tx>:nth-child(3){animation-delay:.4s}.hero .tx>:nth-child(4){animation-delay:.55s}.hero .tx>:nth-child(5){animation-delay:.7s}
+.hero .ribbon{font-size:30px;padding:2px 30px}
+.hero h3{font-family:Lalezar;font-weight:400;font-size:132px;line-height:1.05;margin-top:22px;direction:rtl;filter:drop-shadow(0 5px 0 #3B2406) drop-shadow(0 12px 20px rgba(0,0,0,.8))}
+.hero h4{font-family:Playfair;font-weight:800;font-size:60px;line-height:1.1;margin-top:4px}
+.hero p{font-size:28px;color:rgba(255,247,227,.85);margin-top:16px;line-height:1.45}
+.hero p.l{font-family:Playfair;font-size:26px;direction:ltr}
+.medal{font-variant-numeric:lining-nums;position:absolute;right:120px;bottom:120px;width:230px;height:230px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,#FFF4C8,#F2C55C 45%,#B47A1F 85%);box-shadow:0 0 0 6px #120D06,0 0 0 10px #D9A23A,0 20px 50px rgba(0,0,0,.7),0 0 60px rgba(246,203,99,.35);
+ color:var(--dark);font-family:Playfair;font-weight:900;font-size:84px;animation:pop .9s 1s cubic-bezier(.2,1.6,.3,1) both}
+.medal small{font-size:44px;margin-left:4px}
+/* Drei */
+.trio h3{position:absolute;left:0;right:0;top:170px;text-align:center;animation:up .7s both}
+.trio h3 .ribbon{font-size:44px;padding:4px 50px}.trio h3 .ribbon i{font-size:36px}
+.trio .cards{position:absolute;left:90px;right:90px;top:285px;bottom:120px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+.card{display:flex;flex-direction:column;align-items:center;padding:22px 20px 26px;opacity:0;animation:tin .9s cubic-bezier(.2,1.2,.3,1) forwards;animation-delay:calc(.2s + var(--i)*.2s)}
+@keyframes tin{from{opacity:0;transform:translateY(120px) scale(.85)}to{opacity:1;transform:none}}
+.card .pic{width:100%;height:380px;animation:fl 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}
+@keyframes fl{50%{transform:translateY(-14px) rotate(-2deg)}}
+.card b{font-family:Cairo;font-weight:900;font-size:44px;direction:rtl;margin-top:6px}
+.card em{font-family:Playfair;font-style:normal;font-weight:700;font-size:30px;color:#EED493}
+.card .price{margin-top:14px;height:66px;font-size:40px;min-width:120px}
+/* Angebot */
+.offer .tag{position:absolute;left:110px;top:170px;transform:rotate(-8deg);animation:pop .8s .2s cubic-bezier(.2,1.6,.3,1) both}
+.offer .tag .ribbon{font-size:64px;padding:6px 50px}.offer .tag .ribbon i{font-size:48px}
+/* Marke */
+.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.brand .lg{width:470px;height:470px;background:url(img/r-logo.webp) center/contain no-repeat;filter:drop-shadow(0 14px 26px rgba(0,0,0,.8));animation:pop2 1s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes pop2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.brand h3{font-family:Lalezar;font-weight:400;font-size:96px;margin-top:6px;filter:drop-shadow(0 4px 0 #3B2406)}
+.brand .ribbon{margin-top:16px;font-size:44px;padding:6px 60px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.brand p{font-family:Playfair;font-size:30px;margin-top:20px;color:#EED493}
+
+.sm .row{grid-template-columns:86px 1fr auto;gap:10px}.sm .row .pic{width:86px;height:64px}
