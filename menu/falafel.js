@@ -48,7 +48,7 @@
   const SCR = Q.get('s') === '2' ? 2 : 1;
   const VID = Q.has('video');
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const pic = (x, cls) => `<div class="pic ${cls || ''}" style="background-image:url('img/r-${esc(x.id)}.webp')"></div>`;
+  const pic = (x, cls) => `<div class="pic ${cls || ''}" style="background-image:url('img/f-${esc(x.id)}.webp')"></div>`;
   const price = (p) => `<span class="price"><span>€ ${esc(p)}</span></span>`;
   const rib = (ar, de) => `<span class="ribbon"><b>${esc(ar)}</b>${de ? `<i>${esc(de)}</i>` : ''}</span>`;
   const ALL = [...M.sandwich, ...M.teller, ...M.box, ...M.salad];
