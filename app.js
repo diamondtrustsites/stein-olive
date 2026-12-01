@@ -517,21 +517,28 @@ function vShop(id) {
      <h1>${esc(L(sh, 'name'))}</h1><div class="ds">${esc(L(sh, 'desc'))}</div>
      <div class="acts"><span class="state ${o.on ? '' : 'off'}">${esc(o.txt)}</span>${r ? `<span class="pill be">${ic('star', 's')} ${r.avg} · ${r.n}</span>` : ''}
      <button class="btn s o" id="hrsB">${ic('clock', 's')} ${esc(t('hours'))}</button>${sh.phone ? `<a class="btn s o" href="tel:${esc(sh.phone)}">${ic('phone', 's')}</a>` : ''}</div></div></section>
-   <div class="chips" id="chips"><button class="chip on" data-c="">${esc(t('all'))}</button>${cats.map(c => `<button class="chip${c.image_url ? ' img' : ''}" data-c="${esc(c.id)}">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</button>`).join('')}</div>
+   <div class="shopbar" id="chips"><label class="sbox sq">${ic('search')}<input type="search" id="shopQ" placeholder="${esc(S.lang === 'ar' ? 'ابحث في ' + L(sh, 'name') : L(sh, 'name') + ' durchsuchen')}" autocomplete="off" enterkeyhint="search"></label>${cats.length > 1 ? `<select id="shopCat" aria-label="${esc(S.lang === 'ar' ? 'القسم' : 'Kategorie')}"><option value="">${esc(S.lang === 'ar' ? 'كل الأقسام' : 'Alle Kategorien')}</option>${cats.map(c => `<option value="${esc(c.id)}">${esc(L(c, 'name'))}</option>`).join('')}</select>` : ''}</div>
    <div id="plist"></div>`);
   $('#hrsB').onclick = () => modal(`<button class="ib x" data-close>${ic('x')}</button><h3>${esc(t('hours'))}</h3><div class="note" style="margin-bottom:8px">${esc(L(sh, 'name'))}</div>${hrs}`);
   let cat = '';
   const gcls = NOIMG_SHOPS.includes(id) ? 'grid rows' : 'grid';
+  let q = '';
+  const fold = x => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  const hay = new Map(prods.map(p => [p.id, fold([p.name_ar, p.name_de, p.barcode].join(' '))]));
   const draw = () => {
-    const list = prods.filter(p => !cat || p.category_id === cat);
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const list = prods.filter(p => (!cat || p.category_id === cat) && words.every(w => hay.get(p.id).includes(w)));
     let html = '';
-    if (!cat && cats.length) {
+    if (words.length && !list.length) html = `<div class="empty">${ic('search')}<p>${esc(S.lang === 'ar' ? 'ما لقينا شي بهالاسم.' : 'Nichts gefunden.')}</p></div>`;
+    else if (!cat && !words.length && cats.length) {
       cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
       const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="${gcls}">${rest.map(prodCard).join('')}</div>`;
     } else html = list.length ? `<div class="${gcls}" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
     $('#plist').innerHTML = html; bindCards($('#plist'));
   };
-  $$('#chips .chip').forEach(b => b.onclick = () => { $$('#chips .chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); cat = b.dataset.c; draw(); });
+  let qt = 0;
+  $('#shopQ').oninput = e => { q = e.target.value; clearTimeout(qt); qt = setTimeout(draw, 120); };
+  if ($('#shopCat')) $('#shopCat').onchange = e => { cat = e.target.value; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); };
   draw();
 }
 function vCart() {
