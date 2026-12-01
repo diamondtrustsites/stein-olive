@@ -52,3 +52,24 @@
 .tnote{position:absolute;left:0;right:0;bottom:104px;text-align:center;line-height:1.3;animation:up .7s .9s both}.tnote b{display:block;font-size:30px;direction:rtl}.tnote span{font-family:Playfair;font-size:24px;color:#E3D3AE}
 .trio .cards{bottom:200px}
 .card .pic{height:330px}
+
+/* Karte: größere Bilder */
+.m-grid.bk3{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:22px}
+.m9 .tiles{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px 10px;padding-top:6px}
+.m9 .row.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;padding:4px;grid-template-columns:none}
+.m9 .row.tile::before{display:none}
+.m9 .row.tile .pic{width:150px;height:118px;margin-bottom:2px}
+.m9 .row.tile b{font-family:Cairo;font-weight:800;font-size:25px;line-height:1.15}
+.m9 .row.tile em{font-family:Playfair;font-style:normal;font-weight:700;font-size:17px;color:#E3D3AE}
+.m9 .row.tile .price{margin-top:4px;height:40px;font-size:24px;min-width:70px}
+.olv .panel:not(.m9) .row{grid-template-columns:128px 1fr auto}
+.olv .panel:not(.m9) .row .pic{width:128px;height:108px}
+.olv .panel:not(.m9) .row .nm b{font-size:26px}
+.m-grid .col{gap:34px}
+.olv .panel:not(.m9){padding:46px 16px 10px}
+.olv .panel:not(.m9) .row{grid-template-columns:104px 1fr auto;padding:2px 6px}
+.olv .panel:not(.m9) .row .pic{width:104px;height:86px}
+.olv .panel.nosub .row .nm small{display:none}
+.olv .panel.mini .row .pic{width:92px;height:72px}
+.mnote{padding-top:2px}.mnote b{font-size:17px}.mnote span{font-size:14px}
+.olv .panel.spec .row{grid-template-columns:150px 1fr auto}.olv .panel.spec .row .pic{width:150px;height:128px}

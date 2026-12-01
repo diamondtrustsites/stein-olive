@@ -17,7 +17,7 @@
       { id: 'spinat', ar: 'سبانخ', de: 'Spinat', price: '' },
     ],
     specials: [
-      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '', sar: 'منقوشة بحافة هشّة، زعتر ولبنة كريمية من فوق', sde: 'Manoushe mit luftigem Rand, Zaatar & cremigem Labneh' },
+      { id: 'beirut-961', ar: 'بيروت 961', de: 'Beirut 961', price: '', sar: 'منقوشة زعتر مع لبنة كريمية، رمان وبقدونس', sde: 'Zaatar-Manoushe mit cremigem Labneh, Granatapfel & Petersilie' },
       { id: 'duplex', ar: 'دوبلكس', de: 'Duplex', price: '', sar: 'منقوشة محشية جبنة بين طبقتين عجين وزعتر من فوق', sde: 'Gefüllt mit Käse zwischen zwei Teigschichten, Zaatar obendrauf' },
     ],
     pizza: [
@@ -67,9 +67,9 @@
       <div class="r-url gt">stein-olive.de</div></header>
       ${wheat('right:10px;top:8px', true)}${wheat('left:250px;top:120px;width:200px;height:115px')}
       <div class="m-grid bk3">
-        <div class="col">${panel('مناقيش', 'Manakish', M.manakish, 'm9')}</div>
-        <div class="col">${panel('خاص من بيت كرم', 'Spezialitäten', M.specials, 'tall')}${panel('بيتزا', 'Pizza', M.pizza)}</div>
-        <div class="col">${panel('مناقيش حلوة', 'Süße Manakish', M.sweet)}${panel('ميني معجنات', 'Mini-Gebäck', M.mini, '', `<div class="mnote"><b>${esc(M.mini_ar)}</b><span>${esc(M.mini_de)}</span></div>`)}</div>
+        <div class="col"><section class="panel frame m9">${rib('مناقيش', 'Manakish')}<div class="tiles">${M.manakish.map((x) => `<div class="row tile">${pic(x)}<b>${esc(x.ar)}</b><em>${esc(x.de)}</em>${price(x.price)}</div>`).join('')}</div></section></div>
+        <div class="col">${panel('خاص من بيت كرم', 'Spezialitäten', M.specials, 'spec')}${panel('بيتزا', 'Pizza', M.pizza, 'nosub')}</div>
+        <div class="col">${panel('مناقيش حلوة', 'Süße Manakish', M.sweet, 'nosub')}${panel('ميني معجنات', 'Mini-Gebäck', M.mini, 'mini', `<div class="mnote"><b>${esc(M.mini_ar)}</b><span>${esc(M.mini_de)}</span></div>`)}</div>
       </div>
       <div class="m-foot">${rib('اطلب أونلاين ومنوصّلك', 'Online bestellen · stein-olive.de')}</div>`;
   }
