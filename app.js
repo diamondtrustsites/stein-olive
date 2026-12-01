@@ -530,11 +530,15 @@ function vShop(id) {
     const list = prods.filter(p => (!cat || p.category_id === cat) && words.every(w => hay.get(p.id).includes(w)));
     let html = '';
     if (words.length && !list.length) html = `<div class="empty">${ic('search')}<p>${esc(S.lang === 'ar' ? 'ما لقينا شي بهالاسم.' : 'Nichts gefunden.')}</p></div>`;
+    else if (!cat && !words.length && cats.length > 1 && cats.every(c => safeUrl(c.image_url))) {
+      html = `<div class="ctiles">${cats.map(c => `<button class="ctile" data-cat="${esc(c.id)}"><i style="${bgImg(c.image_url)}"></i><span>${esc(L(c, 'name'))}</span><small>${prods.filter(p => p.category_id === c.id).length}</small></button>`).join('')}</div>`;
+    }
     else if (!cat && !words.length && cats.length) {
       cats.forEach(c => { const l = list.filter(p => p.category_id === c.id); if (l.length) html += `<h2 class="cat">${c.image_url ? `<i style="${bgImg(c.image_url)}"></i>` : ''}${esc(L(c, 'name'))}</h2><div class="${gcls}">${l.map(prodCard).join('')}</div>`; });
       const rest = list.filter(p => !cats.some(c => c.id === p.category_id)); if (rest.length) html += `<h2 class="cat">${esc(S.lang === 'ar' ? 'منتجات أخرى' : 'Weitere Produkte')}</h2><div class="${gcls}">${rest.map(prodCard).join('')}</div>`;
     } else html = list.length ? `<div class="${gcls}" style="margin-top:8px">${list.map(prodCard).join('')}</div>` : `<div class="empty">${shopIc(sh.type)}<p>${esc(S.lang === 'ar' ? 'لسا ما في منتجات بهالمحل.' : 'Hier gibt es noch keine Produkte.')}</p></div>`;
     $('#plist').innerHTML = html; bindCards($('#plist'));
+    $$('#plist [data-cat]').forEach(t => t.onclick = () => { cat = t.dataset.cat; if ($('#shopCat')) $('#shopCat').value = cat; draw(); const top = $('#chips').getBoundingClientRect().top + window.scrollY - 110; if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' }); });
   };
   let qt = 0;
   $('#shopQ').oninput = e => { q = e.target.value; clearTimeout(qt); qt = setTimeout(draw, 120); };

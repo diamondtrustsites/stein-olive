@@ -881,3 +881,13 @@ body.tvmode{background:#14160F;color:#F1ECDF;overflow:hidden}
 .shopbar select{width:auto;max-width:42%;height:46px;border-radius:12px;background:var(--surface);padding:0 12px;font-size:15px;flex:0 0 auto}
 @media(max-width:520px){.shopbar{flex-direction:column;align-items:stretch}.shopbar select{max-width:none;width:100%}}
 h2.cat{font-size:17px;margin:18px 0 8px;color:var(--ink2)}
+
+/* category tiles (shop start view) */
+.ctiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+@media(min-width:700px){.ctiles{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1050px){.ctiles{grid-template-columns:repeat(5,1fr)}}
+.ctile{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:16px;overflow:hidden;padding:0;text-align:start;cursor:pointer;display:flex;flex-direction:column}
+.ctile i{display:block;aspect-ratio:1/1;background:var(--sand-soft) center/cover no-repeat}
+.ctile span{padding:10px 12px 2px;font-weight:600;font-size:14px;line-height:1.3;color:var(--ink)}
+.ctile small{padding:0 12px 10px;color:var(--mute);font-size:12px}
+.ctile:active{transform:scale(.98)}
