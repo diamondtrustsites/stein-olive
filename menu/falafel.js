@@ -46,6 +46,7 @@
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const eur = (p, cls) => (p ? `<span class="pr ${cls || ''}">${esc(p)}<i>€</i></span>` : '');
   const Q = new URLSearchParams(location.search);
+  const K = Math.max(1, +Q.get('slow') || 1); // nur für die Aufnahme: alle Zeiten K-mal langsamer
   const pic = (x, cls) => `<div class="pic ${cls || ''}" style="background-image:url('img/r-${esc(x.id)}.webp')"></div>`;
   const ALL = [...MENU.sandwich, ...MENU.teller, ...MENU.box, ...MENU.salad];
   const by = (id) => ALL.find((x) => x.id === id);
@@ -109,14 +110,14 @@
   const st = $('#st'), bar = $('#bar i');
   function show() {
     const sc = seq[n % seq.length]; n++;
-    const old = st.firstElementChild; if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
+    const old = st.firstElementChild; if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700 * K); }
     const el = document.createElement('section'); el.className = `sc ${sc.cls}`; el.innerHTML = sc.html; st.appendChild(el);
     if (Q.has('video')) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `${n % 2 ? 'barp' : 'barq'} ${sc.t}s linear forwards`; }
     else { bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = `width ${sc.t}s linear`; bar.style.width = '100%'; }
-    if (sc.cls.startsWith('menu')) { const rows = [...el.querySelectorAll('.mr')]; let k = 0; el._t = setInterval(() => { rows.forEach((r) => r.classList.remove('hl')); rows[k++ % rows.length].classList.add('hl'); }, 1100); }
+    if (sc.cls.startsWith('menu')) { const rows = [...el.querySelectorAll('.mr')]; let k = 0; el._t = setInterval(() => { rows.forEach((r) => r.classList.remove('hl')); rows[k++ % rows.length].classList.add('hl'); }, 1100 * K); }
     if (old && old._t) clearInterval(old._t);
-    if (!Q.has('hold')) setTimeout(show, sc.t * 1000);
+    if (!Q.has('hold')) setTimeout(show, sc.t * 1000 * K);
   }
-  show();
-  setTimeout(() => location.reload(), 3600 * 1000);
+  if (Q.has('wait')) window.__go = show; else show();
+  if (!Q.has('video')) setTimeout(() => location.reload(), 3600 * 1000);
 })();
