@@ -114,7 +114,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
 .card em{font-family:Playfair;font-style:normal;font-weight:700;font-size:30px;color:#EED493}
 .card .price{margin-top:14px;height:66px;font-size:40px;min-width:120px}
 /* Angebot */
-.offer .tag{position:absolute;left:110px;top:170px;transform:rotate(-8deg);animation:pop .8s .2s cubic-bezier(.2,1.6,.3,1) both}
+.offer .tag{position:absolute;z-index:5;left:110px;top:170px;transform:rotate(-8deg);animation:pop .8s .2s cubic-bezier(.2,1.6,.3,1) both}
 .offer .tag .ribbon{font-size:64px;padding:6px 50px}.offer .tag .ribbon i{font-size:48px}
 /* Marke */
 .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
