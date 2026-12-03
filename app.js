@@ -347,7 +347,7 @@ function drawer() {
 /* ---------- product card ---------- */
 function priceLabel(p) { return money(p.price) + (p.unit === 'kg' ? ` <small>${t('perkg')}</small>` : ''); }
 function priceText(p) { return money(p.price) + (p.unit === 'kg' ? ' ' + t('perkg') : ''); }
-const NOIMG_SHOPS = ['supermarkt'];
+const NOIMG_SHOPS = []; // Supermarkt zeigt wieder Produktfotos (03.12.2026)
 const TILE_SHOPS = ['supermarkt']; // nur hier: Kategorie-Kacheln + Auswahl (viele Produkte)
 const noImg = p => NOIMG_SHOPS.includes(p && p.shop_id);
 function prodCard(p) {
