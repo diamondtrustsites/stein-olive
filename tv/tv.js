@@ -1,0 +1,164 @@
+/* Stein & Olive – Anzeige für einen Bildschirm.
+   Läuft im Browser des Fernsehers (deshalb bewusst alte JS-Schreibweise).
+   Merkt sich Nummer + letzte Anzeige und zeigt sie nach dem Einschalten sofort wieder. */
+(function () {
+  'use strict';
+  var CFG = window.SO_CONFIG, N = 11, CACHE = 'so-tv-media';
+  var $ = function (i) { return document.getElementById(i); };
+  var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
+
+  /* ---- Nummer ---- */
+  function valid(v) { v = parseInt(v, 10); return v >= 1 && v <= N ? v : 0; }
+  function setNo(v) {
+    no = v; ls.set('so_tv_no', String(v));
+    try { history.replaceState(null, '', '?s=' + v); } catch (e) {}
+    $('pick').style.display = 'none'; clearTimeout(pickT);
+    state = null; sig = ''; info = ''; clearStage(); message('شاشة رقم ' + v);
+    var old = ls.get('so_tv_state_' + v); if (old) { try { old = JSON.parse(old); old.ident = false; apply(old); } catch (e) {} }
+    poll();
+  }
+  function pick() {
+    var h = '', i; for (i = 1; i <= N; i++) h += '<button data-n="' + i + '">' + i + '</button>';
+    $('nums').innerHTML = h; $('nums').dir = 'ltr'; $('pick').style.display = 'block';
+    var bs = $('nums').children;
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function (e) { e.stopPropagation(); setNo(+this.getAttribute('data-n')); full(); };
+    bs[(no || 1) - 1].focus();
+    clearTimeout(pickT); if (no) pickT = setTimeout(function () { $('pick').style.display = 'none'; }, 30000);
+  }
+  function full() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f && !document.fullscreenElement && !document.webkitFullscreenElement) { try { var p = f.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {} } wake(); }
+  var typed = '', typeT = null;
+  addEventListener('keydown', function (e) {
+    var open = $('pick').style.display === 'block', k = e.key, c = e.keyCode;
+    var dg = /^[0-9]$/.test(k) ? k : (c >= 48 && c <= 57 ? String(c - 48) : null);
+    if (!open) { if (dg === '0') pick(); else full(); return; }
+    if (dg !== null) { typed += dg; clearTimeout(typeT); typeT = setTimeout(function () { var v = valid(typed); typed = ''; if (v) setNo(v); }, 1200); return; }
+    var bs = [].slice.call($('nums').children), at = bs.indexOf(document.activeElement), to = -1;
+    if (k === 'ArrowRight' || c === 39) to = at + 1; else if (k === 'ArrowLeft' || c === 37) to = at - 1;
+    else if (k === 'ArrowDown' || c === 40) to = at + 6; else if (k === 'ArrowUp' || c === 38) to = at - 6; else return;
+    e.preventDefault(); if (at < 0) to = 0; if (bs[to]) bs[to].focus(); else if (c === 40 || k === 'ArrowDown') bs[bs.length - 1].focus();
+  });
+  addEventListener('click', full);
+
+  /* ---- Fernseher wach halten ---- */
+  function wake() {
+    var w = $('wach'), p; try { p = w.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); poll(); } });
+
+  /* ---- Server fragen ---- */
+  function poll() {
+    clearTimeout(pollT); if (!no) return;
+    var me = no, x = new XMLHttpRequest();
+    var next = function () { clearTimeout(pollT); pollT = setTimeout(poll, state && state.dark ? 45000 : 20000); };
+    x.open('POST', CFG.url + '/rest/v1/rpc/tv_state'); x.timeout = 15000;
+    x.setRequestHeader('apikey', CFG.key); x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      if (me !== no) return;
+      if (x.status === 200) { try { var s = JSON.parse(x.responseText); if (s) { ls.set('so_tv_state_' + me, JSON.stringify(s)); apply(s); } } catch (e) {} }
+      else if (!sig) message('النظام لسا مو جاهز (' + x.status + ')');
+      next();
+    };
+    x.onerror = x.ontimeout = function () { if (me !== no) return; if (!sig) message('ما في انترنت، عم جرب من جديد…'); next(); };
+    x.send(JSON.stringify({ p_id: no, p_info: info }));
+  }
+  function apply(s) {
+    var was = state && state.dark; state = s;
+    $('dark').style.display = s.dark ? 'block' : 'none';
+    $('ident').style.display = s.ident ? 'block' : 'none'; $('ident').textContent = no;
+    var g = JSON.stringify([s.items, s.sec, s.fit]);
+    if (s.dark) { if (!was) { sig = ''; run++; clearStage(); } $('wait').style.display = 'none'; return; }
+    if (g === sig) return; sig = g; info = '';
+    $('stage').className = s.fit === 'cover' ? 'fill' : '';
+    play(s.items || [], Math.max(3, s.sec || 10));
+  }
+  function message(t) { $('msg').textContent = t; $('wait').style.display = 'flex'; }
+  function clearStage() { clearTimeout(timer); if (stop) { stop(); stop = null; } var st = $('stage'); while (st.firstChild) drop(st.firstChild); for (var u in blobs) URL.revokeObjectURL(blobs[u]); blobs = {}; }
+  function drop(el) { if (el.tagName === 'VIDEO') { el.onended = el.onerror = null; try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } if (el.parentNode) el.parentNode.removeChild(el); }
+
+  /* ---- Datei einmal laden, dann vom Gerät abspielen (spart Datenvolumen, läuft ohne Internet weiter) ---- */
+  function media(url) {
+    if (blobs[url]) return Promise.resolve(blobs[url]);
+    var store = window.caches ? caches.open(CACHE).catch(function () { return null; }) : Promise.resolve(null);
+    return store.then(function (c) {
+      return (c ? c.match(url) : Promise.resolve(null)).then(function (hit) {
+        if (hit) return hit.blob();
+        return fetch(url).then(function (r) {
+          if (r.status !== 200) throw new Error('HTTP ' + r.status);
+          return r.blob();
+        }).then(function (b) {
+          if (!c) return b;
+          var h = { 'Content-Type': b.type || 'application/octet-stream' };
+          return c.put(url, new Response(b, { headers: h })).then(function () { return b; }, function () { return b; });
+        });
+      });
+    }).then(function (b) { return (blobs[url] = URL.createObjectURL(b)); });
+  }
+  function tidy(items) {
+    var keep = {}, use = {};
+    items.forEach(function (i) { use[i.u] = 1; keep[new URL(i.u, location.href).href] = 1; });
+    for (var u in blobs) if (!use[u]) { URL.revokeObjectURL(blobs[u]); delete blobs[u]; }
+    if (!window.caches) return;
+    caches.open(CACHE).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (!keep[k.url]) c.delete(k); }); }); }).catch(function () {});
+  }
+
+  /* ---- Abspielen ---- */
+  function play(items, sec) {
+    var id = ++run, i = 0, bad = 0, ready = false;
+    if (!items.length) { clearStage(); message('شاشة رقم ' + no + ' جاهزة. اختار شو تعرض من موبايلك.'); return; }
+    if (!$('stage').firstChild) message('عم حمّل العرض…');
+    clearTimeout(timer);
+    function show(el, after) {
+      if (id !== run) { drop(el); return; }
+      $('wait').style.display = 'none'; bad = 0;
+      var st = $('stage'), old = []; for (var n = 0; n < st.children.length; n++) if (st.children[n] !== el) old.push(st.children[n]);
+      old.forEach(drop); if (!ready) { ready = true; tidy(items); }
+      if (after) after();
+    }
+    function go() { if (id !== run) return; i = (i + 1) % items.length; step(); }
+    function fail(what) {
+      if (id !== run) return; info = what; bad++;
+      timer = setTimeout(go, bad >= items.length ? 15000 : 300);
+    }
+    function step() {
+      if (id !== run) return; clearTimeout(timer); if (stop) { stop(); stop = null; }
+      var it = items[i], one = items.length === 1, dur = (it.d || sec) * 1000;
+      if (it.t === 'page') {
+        var f = document.createElement('iframe'), d = 0; f.onload = function () { if (!d) { d = 1; show(f, function () { if (!one) timer = setTimeout(go, dur); }); } };
+        f.src = it.u; $('stage').insertBefore(f, $('stage').firstChild); return;
+      }
+      media(it.u).then(function (src) {
+        if (id !== run) return;
+        if (it.t === 'video') video(src, one); else image(src, one, dur);
+      }, function () { fail('ما قدر يحمّل الملف'); });
+    }
+    function image(src, one, dur) {
+      var m = new Image();
+      m.onload = function () { if (id !== run) return; $('stage').appendChild(m); show(m, function () { if (!one) timer = setTimeout(go, dur); }); };
+      m.onerror = function () { fail('ما قدر يفتح الصورة'); }; m.src = src;
+    }
+    function video(src, one) {
+      var v = document.createElement('video'), shown = false, last = -1, still = 0;
+      v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one;
+      var kick = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+      var lose = function (t) { if (stop) { stop(); stop = null; } drop(v); fail(t); };
+      v.onplaying = function () { if (!shown) { shown = true; show(v); } };
+      v.onended = go; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
+      v.src = src; $('stage').insertBefore(v, $('stage').firstChild); kick();
+      var t = setInterval(function () {            // hängt das Video, neu anstoßen
+        if (v.currentTime !== last) { last = v.currentTime; still = 0; return; }
+        still++; kick(); if (still >= 6) lose('الفيديو وقف على هالشاشة');
+      }, 4000);
+      stop = function () { clearInterval(t); };
+    }
+    step();
+  }
+
+  /* ---- Start ---- */
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+  setTimeout(function () { location.reload(); }, 24 * 3600 * 1000);
+  wake(); setInterval(wake, 60000);
+  var q = /[?&]s=(\d+)/.exec(location.search), first = valid(q && q[1]) || valid(ls.get('so_tv_no'));
+  if (first) setNo(first); else pick();
+})();
