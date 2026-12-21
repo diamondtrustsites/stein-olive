@@ -8,12 +8,11 @@
   const MAX = 45 * 1024 * 1024;
   // schon vorhandene Menü-Videos der Passage
   const BUILTIN = [
-    { t: 'image', u: 'media/manakish-menu.jpg', n: 'مناقيش: القائمة (صورة ثابتة)' },
-    { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: القائمة (صورة ثابتة)' },
-    { t: 'video', u: 'media/manakish-menu-v2.mp4', n: 'مناقيش: القائمة' },
-    { t: 'video', u: 'media/manakish-show-v2.mp4', n: 'مناقيش: عرض الأكل' },
-    { t: 'video', u: 'media/falafel-menu-v2.mp4', n: 'فلافل: القائمة' },
-    { t: 'video', u: 'media/falafel-show-v2.mp4', n: 'فلافل: عرض الأكل' }
+    { t: 'video', u: 'media/manakish-menu-v2.mp4', n: 'فرن 1 (القائمة)' },
+    { t: 'video', u: 'media/manakish-show-v2.mp4', n: 'فرن 2 (عرض الأكل)' },
+    { t: 'video', u: 'media/falafel-alle-v2.mp4', n: 'فلافل (قائمة وعرض)' },
+    { t: 'image', u: 'media/manakish-menu.jpg', n: 'فرن: صورة ثابتة' },
+    { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: صورة ثابتة' }
   ];
   let screens = [], media = [], conf = {}, timer = null, tt = null;
 
@@ -61,13 +60,15 @@
       else { oops(er); if (screens.length) return false; $('#app').innerHTML = '<div class="login"><button class="main" id="re">جرب من جديد</button></div>'; }
       if ($('#re')) $('#re').onclick = start; return false;
     }
-    const light = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-show-v2.mp4' };
-    screens = a.data.map(s => ({ ...s, items: s.items.map(i => ({ ...i, u: light[i.u] || i.u })) })); media = b.data; conf = c.data || {}; return true;
+    const FA = 'media/falafel-alle-v2.mp4', START = { 1: 'media/manakish-menu-v2.mp4', 2: 'media/manakish-show-v2.mp4', 3: FA };
+    const light = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': FA, '../menu/video/bildschirm-4.mp4': FA, 'media/falafel-show-l.mp4': FA, 'media/falafel-menu-v2.mp4': FA, 'media/falafel-show-v2.mp4': FA };
+    screens = a.data.map(s => ({ ...s, items: (s.items.length || !START[s.id] ? s.items : [{ t: 'video', u: START[s.id] }]).map(i => ({ ...i, u: light[i.u] || i.u })) })); media = b.data; conf = c.data || {}; return true;
   }
 
   const lib = () => [...media.map(m => ({ t: m.kind, u: m.url, n: m.name, m })), ...BUILTIN];
   const nameOf = i => (lib().find(x => x.u === i.u) || {}).n || i.n || 'ملف';
-  const thumb = i => i.t === 'image' ? `<img src="${esc(/^media\//.test(i.u) ? '../' + i.u : i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
+  const COVER = { 'media/manakish-menu-v2.mp4': 'manakish-menu', 'media/manakish-show-v2.mp4': 'manakish-show', 'media/falafel-alle-v2.mp4': 'fshow-1' };
+  const thumb = i => COVER[i.u] ? `<img src="../media/${COVER[i.u]}.jpg" alt="" loading="lazy"><i>فيديو</i>` : i.t === 'image' ? `<img src="${esc(/^media\//.test(i.u) ? '../' + i.u : i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
   function status(s) {
     const age = s.last_seen ? (Date.now() - new Date(s.last_seen)) / 1000 : Infinity;
     if (age === Infinity) return ['', 'لسا ما انوصلت'];

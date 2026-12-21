@@ -1,5 +1,5 @@
 /* Nur für die Bildschirm-Seite (/tv/): Seite startet auch ohne Internet. */
-var C = 'so-tv-v7', F = ['./', 'tv.css?v=2', 'tv.js?v=7', 'media/wach.mp4', '../config.js', '../logo.png', '../fonts/ar-600.woff2'];
+var C = 'so-tv-v8', F = ['./', 'tv.css?v=2', 'tv.js?v=8', 'media/wach.mp4', '../config.js', '../logo.png', '../fonts/ar-600.woff2'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(F); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return /^so-tv-v/.test(x) && x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
