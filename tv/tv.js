@@ -5,8 +5,8 @@
   'use strict';
   var CFG = window.SO_CONFIG, N = 11, CACHE = 'so-tv-media';
   // schwere Originale -> leichte Fassung; Standbild erscheint sofort, solange das Video lädt
-  var LIGHT = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-l.mp4', 'media/manakish-show.mp4': 'media/manakish-show-l.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-l.mp4' };
-  var POSTER = { 'media/manakish-menu-l.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-l.mp4': 'media/manakish-show.jpg', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-l.mp4': 'media/falafel-show.jpg' };
+  var LIGHT = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-show-v2.mp4' };
+  var POSTER = { 'media/manakish-menu-v2.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-v2.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-v2.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-v2.mp4': 'media/falafel-show.jpg' };
   var $ = function (i) { return document.getElementById(i); };
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
@@ -81,7 +81,30 @@
   function drop(el) { if (el.tagName === 'VIDEO') { el.onended = el.onerror = null; try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } if (el.parentNode) el.parentNode.removeChild(el); }
 
   /* ---- Datei einmal laden, dann vom Gerät abspielen (spart Datenvolumen, läuft ohne Internet weiter) ---- */
+  // Videos in kleinen Stücken holen: bricht das WLAN kurz weg, wird nur das eine Stück wiederholt
+  function pieces(url) {
+    var P = 393216, parts = [], got = 0, total = 0;
+    function one(tries) {
+      return new Promise(function (ok, no) {
+        var x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.timeout = 30000;
+        x.setRequestHeader('Range', 'bytes=' + got + '-' + (got + P - 1));
+        x.onload = function () { if ((x.status === 206 || x.status === 200) && x.response && x.response.byteLength) ok(x); else no(new Error('HTTP ' + x.status)); };
+        x.onerror = function () { no(new Error('net')); }; x.ontimeout = function () { no(new Error('langsam')); }; x.send();
+      }).then(function (x) {
+        if (x.status === 200) return new Blob([x.response], { type: 'video/mp4' });
+        var cr = /\/(\d+)$/.exec(x.getResponseHeader('Content-Range') || ''); if (!cr) throw new Error('range');
+        total = +cr[1]; parts.push(x.response); got += x.response.byteLength;
+        if (!$('stage').querySelector('.on')) message('عم حمّل العرض… ' + Math.floor(got / total * 100) + '%');
+        return got >= total ? new Blob(parts, { type: 'video/mp4' }) : one(0);
+      }, function (e) {
+        if (tries >= 6 || /HTTP 4/.test(e.message)) throw e;
+        return new Promise(function (go) { setTimeout(go, 1500 * (tries + 1)); }).then(function () { return one(tries + 1); });
+      });
+    }
+    return one(0);
+  }
   function load(url) {
+    if (/\.mp4$/.test(url) && !/^https?:/.test(url)) return pieces(url);
     return new Promise(function (ok, no) {
       var x = new XMLHttpRequest(), t = null, arm = function () { clearTimeout(t); t = setTimeout(function () { x.abort(); no(new Error('stall')); }, 45000); };
       x.open('GET', url); x.responseType = 'blob'; arm();
@@ -146,9 +169,9 @@
       }
       if (it.t === 'video') {
         if (POSTER[it.u] && !$('stage').querySelector('.on')) poster(POSTER[it.u], false);
-        // eigene Dateien direkt abspielen; hochgeladene zuerst speichern (spart Datenvolumen), sonst auch direkt
-        if (!/^https?:/.test(it.u) || ls.get('so_tv_direct') === '1') video(it.u, one, it.u, true, false);
-        else media(it.u).then(function (src) { if (id === run) video(src, one, it.u, false, false); }, function () { if (id === run) video(it.u, one, it.u, true, true); });
+        // erst komplett laden, dann abspielen: während das Video läuft, braucht es kein Internet
+        if (ls.get('so_tv_noblob') === '1') video(it.u, one, it.u, true);
+        else media(it.u).then(function (src) { if (id === run) video(src, one, it.u, false); }, function (e) { if (id === run) fail('ما قدر يحمّل الفيديو (' + ((e && e.message) || 'net') + ')'); });
       } else image(it.u, one, dur, it.u, false);
     }
     // Bild direkt laden; klappt das nicht (z. B. kein Internet), aus dem Speicher
@@ -163,26 +186,29 @@
     function image(url, one, dur) {
       pic(url, false, function (m) { if (id !== run) return; $('stage').appendChild(m); show(m, function () { if (!one) timer = setTimeout(go, dur); }); }, function (w) { fail('ما قدر يفتح الصورة (' + w + ')'); });
     }
-    // Manche Fernseher spielen keine lokal gespeicherten Videos (blob:) ab -> dann direkt von der Adresse abspielen und merken
-    function video(src, one, url, direct, tried) {
+    // Spielt der Fernseher keine gespeicherten Videos (blob:), läuft es direkt von der Adresse -
+    // dann aber verdeckt hinter dem Standbild, bis es ganz gepuffert ist. Stockt es, kommt das Standbild zurück.
+    function video(src, one, url, direct) {
       try { $('wach').pause(); } catch (e) {}
-      var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0;
+      var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0, smooth = 0, moved = false, cover = imgs[POSTER[url]];
       v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one; v.preload = 'auto';
       var kick = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
       var lose = function (t) {
         if (over || id !== run) return; over = true; if (stop) { stop(); stop = null; } drop(v);
-        if (tried) return fail(t);
-        if (!direct) { setTimeout(function () { if (id === run) video(url, one, url, true, true); }, 300); return; }
-        media(url).then(function (b) { if (id === run) video(b, one, url, false, true); }, function (e) { fail(t + ' (' + ((e && e.message) || 'net') + ')'); });
+        if (direct) return fail(t);
+        if (!moved) ls.set('so_tv_noblob', '1');
+        setTimeout(function () { if (id === run) video(url, one, url, true); }, 300);
       };
-      var good = function () { if (shown || over) return; shown = true; if (direct && tried) ls.set('so_tv_direct', '1'); show(v); };
-      v.ontimeupdate = function () { if (v.currentTime > 0) good(); };
-      v.onended = go; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
+      var full = function () { try { var b = v.buffered; return b.length > 0 && v.duration > 0 && b.start(0) < .3 && b.end(b.length - 1) >= v.duration - .4 && b.length === 1; } catch (e) { return false; } };
+      v.onended = function () { if (!over) go(); }; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
       v.src = src; $('stage').insertBefore(v, $('stage').firstChild); kick();
-      var t = setInterval(function () {            // hängt das Video, neu anstoßen
-        if (v.currentTime !== last) { last = v.currentTime; still = 0; return; }
-        still++; kick(); if (still >= (shown ? 6 : direct ? 15 : 3)) lose('الفيديو وقف على هالشاشة');
-      }, 4000);
+      var t = setInterval(function () {
+        if (v.currentTime !== last) { last = v.currentTime; still = 0; smooth += .5; moved = true; } else { still += .5; smooth = 0; if (still % 4 === 0) kick(); }
+        cover = cover || imgs[POSTER[url]];
+        if (!shown && moved && still === 0 && (!direct || full() || smooth >= 25 || !cover)) { shown = true; show(v); }
+        else if (shown && still >= 1.5 && direct && cover) { shown = false; smooth = 0; v.className = ''; cover.className = 'on'; $('stage').appendChild(cover); }
+        if (still >= (direct ? 60 : moved ? 20 : 12)) lose('الفيديو وقف على هالشاشة');
+      }, 500);
       stop = function () { clearInterval(t); };
     }
     step();

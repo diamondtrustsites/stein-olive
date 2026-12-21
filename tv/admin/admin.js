@@ -8,12 +8,12 @@
   const MAX = 45 * 1024 * 1024;
   // schon vorhandene Menü-Videos der Passage
   const BUILTIN = [
-    { t: 'image', u: 'media/manakish-menu.jpg', n: 'مناقيش: القائمة (صورة، الأسرع)' },
-    { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: القائمة (صورة، الأسرع)' },
-    { t: 'video', u: 'media/manakish-menu-l.mp4', n: 'مناقيش: القائمة' },
-    { t: 'video', u: 'media/manakish-show-l.mp4', n: 'مناقيش: عرض الأكل' },
-    { t: 'video', u: '../menu/video/bildschirm-3.mp4', n: 'فلافل: القائمة' },
-    { t: 'video', u: 'media/falafel-show-l.mp4', n: 'فلافل: عرض الأكل' }
+    { t: 'image', u: 'media/manakish-menu.jpg', n: 'مناقيش: القائمة (صورة ثابتة)' },
+    { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: القائمة (صورة ثابتة)' },
+    { t: 'video', u: 'media/manakish-menu-v2.mp4', n: 'مناقيش: القائمة' },
+    { t: 'video', u: 'media/manakish-show-v2.mp4', n: 'مناقيش: عرض الأكل' },
+    { t: 'video', u: 'media/falafel-menu-v2.mp4', n: 'فلافل: القائمة' },
+    { t: 'video', u: 'media/falafel-show-v2.mp4', n: 'فلافل: عرض الأكل' }
   ];
   let screens = [], media = [], conf = {}, timer = null, tt = null;
 
@@ -61,7 +61,7 @@
       else { oops(er); if (screens.length) return false; $('#app').innerHTML = '<div class="login"><button class="main" id="re">جرب من جديد</button></div>'; }
       if ($('#re')) $('#re').onclick = start; return false;
     }
-    const light = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-l.mp4', 'media/manakish-show.mp4': 'media/manakish-show-l.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-l.mp4' };
+    const light = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-show-v2.mp4' };
     screens = a.data.map(s => ({ ...s, items: s.items.map(i => ({ ...i, u: light[i.u] || i.u })) })); media = b.data; conf = c.data || {}; return true;
   }
 
