@@ -6,10 +6,40 @@
   var CFG = window.SO_CONFIG, N = 11, CACHE = 'so-tv-media';
   // schwere Originale -> leichte Fassung; Standbild erscheint sofort, solange das Video lädt
   var LIGHT = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-show-v2.mp4' };
-  var POSTER = { 'media/manakish-menu-v2.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-v2.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-v2.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-v2.mp4': 'media/falafel-show.jpg' };
+  var POSTER = { 'media/manakish-menu-v2.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-v2.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-v2.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-v2.mp4': 'media/falafel-show.jpg',
+    'media/manakish-menu-s.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-s.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-s.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-s.mp4': 'media/falafel-show.jpg' };
   var $ = function (i) { return document.getElementById(i); };
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
+
+  // Stufe je Fernseher: 0 = normales Video, 1 = leichtes Video, 2 = Bilder. Stockt ein Video, geht es automatisch eine Stufe runter.
+  var TIER = 'so_tv_tier_7', isDark = false, off = 0;
+  function tier() { return Math.min(2, parseInt(ls.get(TIER), 10) || 0); }
+  function expand(items) {
+    var out = [], t = tier();
+    items.forEach(function (i) {
+      var u = LIGHT[i.u] || i.u, m = /^media\/(manakish|falafel)-(menu|show)-v2\.mp4$/.exec(u), n;
+      if (!m || !t) return out.push({ t: i.t, u: u, d: i.d });
+      if (t === 1) return out.push({ t: 'video', u: u.replace('-v2', '-s'), d: i.d });
+      if (m[2] === 'menu') return out.push({ t: 'image', u: POSTER[u], d: i.d || 30 });
+      for (n = 1; n <= 11; n++) out.push({ t: 'image', u: 'media/' + m[1].charAt(0) + 'show-' + n + '.jpg', d: 7 });
+    });
+    return out;
+  }
+
+  /* ---- Nachtruhe: 0 bis 7 Uhr (deutsche Zeit) schwarz ---- */
+  var NIGHT = [0, 7];
+  function hour() {
+    var d = new Date(Date.now() + off);
+    try { return parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }).format(d), 10) % 24; } catch (e) { return d.getHours(); }
+  }
+  function night() { var h = hour(); return h >= NIGHT[0] && h < NIGHT[1]; }
+  // Uhr des Fernsehers kann falsch gehen: Zeit vom Webserver nehmen
+  function clock(done) {
+    var x = new XMLHttpRequest(); x.open('HEAD', '../config.js?t=' + Date.now()); x.timeout = 15000;
+    x.onload = function () { var t = Date.parse(x.getResponseHeader('Date') || ''); if (x.status === 200 && t) { off = Math.abs(t - Date.now()) > 120000 ? t - Date.now() : 0; if (state) apply(state); if (done) done(); } };
+    x.send();
+  }
 
   /* ---- Nummer ---- */
   function valid(v) { v = parseInt(v, 10); return v >= 1 && v <= N ? v : 0; }
@@ -17,7 +47,7 @@
     no = v; ls.set('so_tv_no', String(v));
     try { history.replaceState(null, '', '?s=' + v); } catch (e) {}
     $('pick').style.display = 'none'; clearTimeout(pickT);
-    state = null; sig = ''; info = ''; clearStage(); message('شاشة رقم ' + v);
+    state = null; isDark = false; sig = ''; info = ''; clearStage(); message('شاشة رقم ' + v);
     var old = ls.get('so_tv_state_' + v); if (old) { try { old = JSON.parse(old); old.ident = false; apply(old); } catch (e) {} }
     poll();
   }
@@ -54,7 +84,7 @@
   function poll() {
     clearTimeout(pollT); if (!no) return;
     var me = no, x = new XMLHttpRequest();
-    var next = function () { clearTimeout(pollT); pollT = setTimeout(poll, state && state.dark ? 45000 : 20000); };
+    var next = function () { clearTimeout(pollT); pollT = setTimeout(poll, isDark ? 45000 : 20000); };
     x.open('POST', CFG.url + '/rest/v1/rpc/tv_state'); x.timeout = 15000;
     x.setRequestHeader('apikey', CFG.key); x.setRequestHeader('Content-Type', 'application/json');
     x.onload = function () {
@@ -67,14 +97,14 @@
     x.send(JSON.stringify({ p_id: no, p_info: info }));
   }
   function apply(s) {
-    var was = state && state.dark; state = s;
-    $('dark').style.display = s.dark ? 'block' : 'none';
+    var was = isDark; state = s; isDark = !!s.dark || night();
+    $('dark').style.display = isDark ? 'block' : 'none';
     $('ident').style.display = s.ident ? 'block' : 'none'; $('ident').textContent = no;
     var g = JSON.stringify([s.items, s.sec, s.fit]);
-    if (s.dark) { if (!was) { sig = ''; run++; clearStage(); } $('wait').style.display = 'none'; return; }
+    if (isDark) { if (!was || $('stage').firstChild) { sig = ''; run++; clearStage(); } $('wait').style.display = 'none'; return; }
     if (g === sig) return; sig = g; info = '';
     $('stage').className = s.fit === 'cover' ? 'fill' : '';
-    play((s.items || []).map(function (i) { return { t: i.t, u: LIGHT[i.u] || i.u, d: i.d }; }), Math.max(3, s.sec || 10));
+    play(expand(s.items || []), Math.max(3, s.sec || 10));
   }
   function message(t) { $('msg').textContent = t; $('wait').style.display = 'flex'; }
   function clearStage() { clearTimeout(timer); if (stop) { stop(); stop = null; } var st = $('stage'); while (st.firstChild) drop(st.firstChild); for (var u in blobs) URL.revokeObjectURL(blobs[u]); blobs = {}; }
@@ -153,6 +183,7 @@
       $('wait').style.display = 'none'; bad = 0; el.className = 'on'; if (info) { info = ''; }
       var st = $('stage'), old = []; for (var n = 0; n < st.children.length; n++) if (st.children[n] !== el) old.push(st.children[n]);
       old.forEach(drop); if (!ready) { ready = true; tidy(items); }
+      info = '·' + (el.tagName === 'VIDEO' ? (/-s\.mp4$/.test(items[i].u) ? 'فيديو خفيف' : 'فيديو') : 'صورة') + (items[i].t === 'video' && ls.get('so_tv_noblob') === '1' ? ' مباشر' : '');
       if (after) after();
     }
     function go() { if (id !== run) return; i = (i + 1) % items.length; step(); }
@@ -190,7 +221,7 @@
     // dann aber verdeckt hinter dem Standbild, bis es ganz gepuffert ist. Stockt es, kommt das Standbild zurück.
     function video(src, one, url, direct) {
       try { $('wach').pause(); } catch (e) {}
-      var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0, smooth = 0, moved = false, cover = imgs[POSTER[url]];
+      var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0, smooth = 0, moved = false, cover = imgs[POSTER[url]], hangs = 0, win = 0, q0 = null, badWin = 0;
       v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one; v.preload = 'auto';
       var kick = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
       var lose = function (t) {
@@ -199,12 +230,24 @@
         if (!moved) ls.set('so_tv_noblob', '1');
         setTimeout(function () { if (id === run) video(url, one, url, true); }, 300);
       };
+      // Fernseher schafft dieses Video nicht flüssig -> Standbild drüber und leichtere Stufe nehmen
+      var lighter = function () {
+        if (over || id !== run || !POSTER[url]) return false; over = true; if (stop) { stop(); stop = null; }
+        ls.set(TIER, String(tier() + 1)); if (cover) { cover.className = 'on'; $('stage').appendChild(cover); }
+        drop(v); sig = ''; if (state) apply(state); return true;
+      };
+      var frames = function () { try { var q = v.getVideoPlaybackQuality(); return [q.totalVideoFrames, q.droppedVideoFrames]; } catch (e) { return null; } };
       var full = function () { try { var b = v.buffered; return b.length > 0 && v.duration > 0 && b.start(0) < .3 && b.end(b.length - 1) >= v.duration - .4 && b.length === 1; } catch (e) { return false; } };
       v.onended = function () { if (!over) go(); }; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
       v.src = src; $('stage').insertBefore(v, $('stage').firstChild); kick();
       var t = setInterval(function () {
         if (v.currentTime !== last) { last = v.currentTime; still = 0; smooth += .5; moved = true; } else { still += .5; smooth = 0; if (still % 4 === 0) kick(); }
         cover = cover || imgs[POSTER[url]];
+        var seam = v.duration > 0 && (last < 1 || last > v.duration - 1);
+        if (shown && still === (seam ? 4 : 1.5)) { hangs++; if (hangs >= 2 && lighter()) return; }
+        if (shown && ++win >= 30) {      // alle 15 s: wie viele Bilder wurden ausgelassen?
+          win = 0; var q = frames(); if (q && q0 && q[0] - q0[0] > 100) { badWin = (q[1] - q0[1]) / (q[0] - q0[0]) > .3 ? badWin + 1 : 0; if (badWin >= 2 && lighter()) return; } q0 = q;
+        }
         if (!shown && moved && still === 0 && (!direct || full() || smooth >= 25 || !cover)) { shown = true; show(v); }
         else if (shown && still >= 1.5 && direct && cover) { shown = false; smooth = 0; v.className = ''; cover.className = 'on'; $('stage').appendChild(cover); }
         if (still >= (direct ? 60 : moved ? 20 : 12)) lose('الفيديو وقف على هالشاشة');
@@ -216,7 +259,11 @@
 
   /* ---- Start ---- */
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
-  setTimeout(function () { location.reload(); }, 24 * 3600 * 1000);
+  setInterval(function () { if (state && night() !== isDark && !state.dark) apply(state); }, 10000);
+  clock(); setInterval(clock, 3600 * 1000);
+  // einmal pro Nacht frisch laden (nur im Dunkeln und nur, wenn die Seite erreichbar ist)
+  var since = Date.now();
+  setInterval(function () { if (night() && hour() >= 5 && Date.now() - since > 12 * 3600 * 1000) { since = Date.now() - 11.5 * 3600 * 1000; clock(function () { location.reload(); }); } }, 60000);
   wake(); setInterval(wake, 60000);
   var q = /[?&]s=(\d+)/.exec(location.search), first = valid(q && q[1]) || valid(ls.get('so_tv_no'));
   if (first) setNo(first); else pick();

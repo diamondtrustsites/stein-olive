@@ -13,3 +13,5 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#F4EFE3;fon
 #nums{width:72vw;margin:0 auto}
 #nums button{font:600 4vw SO,Tahoma,sans-serif;width:10vw;height:16vh;margin:1.2vh .7vw;color:#F4EFE3;background:#343A2C;border:.4vw solid transparent;border-radius:1.2vw}
 #nums button:focus{background:#D9C9A3;color:#1E2219;border-color:#fff;outline:0}
+@keyframes ein{from{opacity:.35}to{opacity:1}}
+#stage>img.on{animation:ein .7s ease-out}

@@ -72,7 +72,7 @@
     const age = s.last_seen ? (Date.now() - new Date(s.last_seen)) / 1000 : Infinity;
     if (age === Infinity) return ['', 'لسا ما انوصلت'];
     if (age > 150) return ['', 'مو شغالة'];
-    return s.info ? ['err', s.info] : ['on', 'شغالة'];
+    return !s.info ? ['on', 'شغالة'] : s.info[0] === '·' ? ['on', 'شغالة · ' + s.info.slice(1)] : ['err', s.info];
   }
 
   function home() {
@@ -90,7 +90,7 @@
   }
   function draw() {
     $('#dark').className = conf.dark ? 'main' : 'quiet'; $('#dark').textContent = conf.dark ? 'رجّع العرض' : 'عتّم كل الشاشات';
-    $('#dn').textContent = conf.dark ? 'الشاشات معتمة هلق.' : 'اكبس على شاشة لتختار شو تعرض.'; $('#dn').className = 'note' + (conf.dark ? ' alert' : '');
+    $('#dn').textContent = conf.dark ? 'الشاشات معتمة هلق.' : 'اكبس على شاشة لتختار شو تعرض. من 12 بالليل لـ 7 الصبح بتعتم كل الشاشات لحالها.'; $('#dn').className = 'note' + (conf.dark ? ' alert' : '');
     $('#grid').innerHTML = screens.map(s => { const [c, t] = status(s), i = s.items[0];
       return `<button class="scr" data-id="${s.id}"><span class="pic">${i ? thumb(i) + (s.items.length > 1 ? `<i>${s.items.length} ملفات</i>` : '') : 'فاضية'}</span><span class="cap"><b>${s.id}${s.name ? ' · ' + esc(s.name) : ''}</b><span class="st ${c}">${esc(t)}</span></span></button>`; }).join('');
     $$('.scr').forEach(b => b.onclick = () => edit(+b.dataset.id));
