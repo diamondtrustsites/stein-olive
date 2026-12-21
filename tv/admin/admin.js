@@ -8,10 +8,12 @@
   const MAX = 45 * 1024 * 1024;
   // schon vorhandene Menü-Videos der Passage
   const BUILTIN = [
-    { t: 'video', u: '../menu/video/bildschirm-1.mp4', n: 'مناقيش: القائمة' },
-    { t: 'video', u: 'media/manakish-show.mp4', n: 'مناقيش: عرض الأكل' },
+    { t: 'image', u: 'media/manakish-menu.jpg', n: 'مناقيش: القائمة (صورة، الأسرع)' },
+    { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: القائمة (صورة، الأسرع)' },
+    { t: 'video', u: 'media/manakish-menu-l.mp4', n: 'مناقيش: القائمة' },
+    { t: 'video', u: 'media/manakish-show-l.mp4', n: 'مناقيش: عرض الأكل' },
     { t: 'video', u: '../menu/video/bildschirm-3.mp4', n: 'فلافل: القائمة' },
-    { t: 'video', u: '../menu/video/bildschirm-4.mp4', n: 'فلافل: عرض الأكل' }
+    { t: 'video', u: 'media/falafel-show-l.mp4', n: 'فلافل: عرض الأكل' }
   ];
   let screens = [], media = [], conf = {}, timer = null, tt = null;
 
@@ -59,12 +61,13 @@
       else { oops(er); if (screens.length) return false; $('#app').innerHTML = '<div class="login"><button class="main" id="re">جرب من جديد</button></div>'; }
       if ($('#re')) $('#re').onclick = start; return false;
     }
-    screens = a.data; media = b.data; conf = c.data || {}; return true;
+    const light = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-l.mp4', 'media/manakish-show.mp4': 'media/manakish-show-l.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-l.mp4' };
+    screens = a.data.map(s => ({ ...s, items: s.items.map(i => ({ ...i, u: light[i.u] || i.u })) })); media = b.data; conf = c.data || {}; return true;
   }
 
   const lib = () => [...media.map(m => ({ t: m.kind, u: m.url, n: m.name, m })), ...BUILTIN];
   const nameOf = i => (lib().find(x => x.u === i.u) || {}).n || i.n || 'ملف';
-  const thumb = i => i.t === 'image' ? `<img src="${esc(i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
+  const thumb = i => i.t === 'image' ? `<img src="${esc(/^media\//.test(i.u) ? '../' + i.u : i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
   function status(s) {
     const age = s.last_seen ? (Date.now() - new Date(s.last_seen)) / 1000 : Infinity;
     if (age === Infinity) return ['', 'لسا ما انوصلت'];

@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   var CFG = window.SO_CONFIG, N = 11, CACHE = 'so-tv-media';
+  // schwere Originale -> leichte Fassung; Standbild erscheint sofort, solange das Video lädt
+  var LIGHT = { '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-l.mp4', 'media/manakish-show.mp4': 'media/manakish-show-l.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-show-l.mp4' };
+  var POSTER = { 'media/manakish-menu-l.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-l.mp4': 'media/manakish-show.jpg', '../menu/video/bildschirm-3.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-l.mp4': 'media/falafel-show.jpg' };
   var $ = function (i) { return document.getElementById(i); };
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
@@ -42,7 +45,7 @@
 
   /* ---- Fernseher wach halten ---- */
   function wake() {
-    var w = $('wach'), p; try { p = w.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    var w = $('wach'), p; if ($('stage').querySelector('video')) { try { w.pause(); } catch (e) {} } else try { p = w.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {});
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); poll(); } });
@@ -71,23 +74,29 @@
     if (s.dark) { if (!was) { sig = ''; run++; clearStage(); } $('wait').style.display = 'none'; return; }
     if (g === sig) return; sig = g; info = '';
     $('stage').className = s.fit === 'cover' ? 'fill' : '';
-    play(s.items || [], Math.max(3, s.sec || 10));
+    play((s.items || []).map(function (i) { return { t: i.t, u: LIGHT[i.u] || i.u, d: i.d }; }), Math.max(3, s.sec || 10));
   }
   function message(t) { $('msg').textContent = t; $('wait').style.display = 'flex'; }
   function clearStage() { clearTimeout(timer); if (stop) { stop(); stop = null; } var st = $('stage'); while (st.firstChild) drop(st.firstChild); for (var u in blobs) URL.revokeObjectURL(blobs[u]); blobs = {}; }
   function drop(el) { if (el.tagName === 'VIDEO') { el.onended = el.onerror = null; try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } if (el.parentNode) el.parentNode.removeChild(el); }
 
   /* ---- Datei einmal laden, dann vom Gerät abspielen (spart Datenvolumen, läuft ohne Internet weiter) ---- */
+  function load(url) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest(), t = null, arm = function () { clearTimeout(t); t = setTimeout(function () { x.abort(); no(new Error('stall')); }, 45000); };
+      x.open('GET', url); x.responseType = 'blob'; arm();
+      x.onprogress = function (e) { arm(); if (e.lengthComputable && !$('stage').querySelector('.on')) message('عم حمّل العرض… ' + Math.floor(e.loaded / e.total * 100) + '%'); };
+      x.onload = function () { clearTimeout(t); if (x.status === 200 && x.response) ok(x.response); else no(new Error('HTTP ' + x.status)); };
+      x.onerror = function () { clearTimeout(t); no(new Error('net')); }; x.send();
+    });
+  }
   function media(url) {
     if (blobs[url]) return Promise.resolve(blobs[url]);
     var store = window.caches ? caches.open(CACHE).catch(function () { return null; }) : Promise.resolve(null);
     return store.then(function (c) {
       return (c ? c.match(url) : Promise.resolve(null)).then(function (hit) {
         if (hit) return hit.blob();
-        return fetch(url).then(function (r) {
-          if (r.status !== 200) throw new Error('HTTP ' + r.status);
-          return r.blob();
-        }).then(function (b) {
+        return load(url).then(function (b) {
           if (!c) return b;
           var h = { 'Content-Type': b.type || 'application/octet-stream' };
           return c.put(url, new Response(b, { headers: h })).then(function () { return b; }, function () { return b; });
@@ -97,7 +106,7 @@
   }
   function tidy(items) {
     var keep = {}, use = {};
-    items.forEach(function (i) { use[i.u] = 1; keep[new URL(i.u, location.href).href] = 1; });
+    items.concat(items.filter(function (i) { return POSTER[i.u]; }).map(function (i) { return { u: POSTER[i.u] }; })).forEach(function (i) { use[i.u] = 1; keep[new URL(i.u, location.href).href] = 1; });
     for (var u in blobs) if (!use[u]) { URL.revokeObjectURL(blobs[u]); delete blobs[u]; }
     if (!window.caches) return;
     caches.open(CACHE).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (!keep[k.url]) c.delete(k); }); }); }).catch(function () {});
@@ -111,14 +120,14 @@
     clearTimeout(timer);
     function show(el, after) {
       if (id !== run) { drop(el); return; }
-      $('wait').style.display = 'none'; bad = 0;
+      $('wait').style.display = 'none'; bad = 0; el.className = 'on'; if (info) { info = ''; }
       var st = $('stage'), old = []; for (var n = 0; n < st.children.length; n++) if (st.children[n] !== el) old.push(st.children[n]);
       old.forEach(drop); if (!ready) { ready = true; tidy(items); }
       if (after) after();
     }
     function go() { if (id !== run) return; i = (i + 1) % items.length; step(); }
     function fail(what) {
-      if (id !== run) return; info = what; bad++;
+      if (id !== run) return; info = what; bad++; if (!$('stage').querySelector('.on')) message(what + '. عم جرب من جديد…');
       timer = setTimeout(go, bad >= items.length ? 15000 : 300);
     }
     function step() {
@@ -128,9 +137,16 @@
         var f = document.createElement('iframe'), d = 0; f.onload = function () { if (!d) { d = 1; show(f, function () { if (!one) timer = setTimeout(go, dur); }); } };
         f.src = it.u; $('stage').insertBefore(f, $('stage').firstChild); return;
       }
+      if (it.t === 'video' && POSTER[it.u] && !$('stage').querySelector('.on')) {
+        media(POSTER[it.u]).then(function (src) {
+          if (id !== run || $('stage').querySelector('.on')) return;
+          var m = new Image(); m.onload = function () { if (id === run && !$('stage').querySelector('.on')) { m.className = 'on'; $('stage').appendChild(m); $('wait').style.display = 'none'; } }; m.src = src;
+        }, function () {});
+      }
+      if (it.t === 'video' && ls.get('so_tv_direct') === '1') { video(it.u, one, it.u, true); return; }
       media(it.u).then(function (src) {
         if (id !== run) return;
-        if (it.t === 'video') video(src, one); else image(src, one, dur);
+        if (it.t === 'video') video(src, one, it.u, false); else image(src, one, dur);
       }, function () { fail('ما قدر يحمّل الملف'); });
     }
     function image(src, one, dur) {
@@ -138,17 +154,23 @@
       m.onload = function () { if (id !== run) return; $('stage').appendChild(m); show(m, function () { if (!one) timer = setTimeout(go, dur); }); };
       m.onerror = function () { fail('ما قدر يفتح الصورة'); }; m.src = src;
     }
-    function video(src, one) {
-      var v = document.createElement('video'), shown = false, last = -1, still = 0;
-      v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one;
+    // Manche Fernseher spielen keine lokal gespeicherten Videos (blob:) ab -> dann direkt von der Adresse abspielen und merken
+    function video(src, one, url, direct) {
+      try { $('wach').pause(); } catch (e) {}
+      var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0;
+      v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one; v.preload = 'auto';
       var kick = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
-      var lose = function (t) { if (stop) { stop(); stop = null; } drop(v); fail(t); };
-      v.onplaying = function () { if (!shown) { shown = true; show(v); } };
+      var lose = function (t) {
+        if (over || id !== run) return; over = true; if (stop) { stop(); stop = null; } drop(v);
+        if (!direct) { if (!$('stage').querySelector('.on')) message('عم شغّل الفيديو…'); setTimeout(function () { if (id === run) video(url, one, url, true); }, 300); } else fail(t);
+      };
+      var good = function () { if (shown || over) return; shown = true; if (direct) ls.set('so_tv_direct', '1'); show(v); };
+      v.ontimeupdate = function () { if (v.currentTime > 0) good(); };
       v.onended = go; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
       v.src = src; $('stage').insertBefore(v, $('stage').firstChild); kick();
       var t = setInterval(function () {            // hängt das Video, neu anstoßen
         if (v.currentTime !== last) { last = v.currentTime; still = 0; return; }
-        still++; kick(); if (still >= 6) lose('الفيديو وقف على هالشاشة');
+        still++; kick(); if (still >= (shown ? 6 : direct ? 15 : 3)) lose('الفيديو وقف على هالشاشة');
       }, 4000);
       stop = function () { clearInterval(t); };
     }
