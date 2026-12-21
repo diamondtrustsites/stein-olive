@@ -90,12 +90,18 @@
       x.onerror = function () { clearTimeout(t); no(new Error('net')); }; x.send();
     });
   }
+  // Bild still im Hintergrund sichern, damit es auch ohne Internet kommt
+  var kept = {}, imgs = {};
+  function stash(url) {
+    if (kept[url] || !window.caches) return; kept[url] = 1;
+    setTimeout(function () { try { caches.open(CACHE).then(function (c) { return c.match(url).then(function (h) { if (!h) return fetch(url).then(function (r) { if (r.status === 200) return c.put(url, r); }); }); }).catch(function () {}); } catch (e) {} }, 4000);
+  }
   function media(url) {
     if (blobs[url]) return Promise.resolve(blobs[url]);
     var store = window.caches ? caches.open(CACHE).catch(function () { return null; }) : Promise.resolve(null);
     return store.then(function (c) {
-      return (c ? c.match(url) : Promise.resolve(null)).then(function (hit) {
-        if (hit) return hit.blob();
+      return (c ? c.match(url).catch(function () { return null; }) : Promise.resolve(null)).then(function (hit) {
+        if (hit) return hit.blob().catch(function () { return load(url); });
         return load(url).then(function (b) {
           if (!c) return b;
           var h = { 'Content-Type': b.type || 'application/octet-stream' };
@@ -108,6 +114,7 @@
     var keep = {}, use = {};
     items.concat(items.filter(function (i) { return POSTER[i.u]; }).map(function (i) { return { u: POSTER[i.u] }; })).forEach(function (i) { use[i.u] = 1; keep[new URL(i.u, location.href).href] = 1; });
     for (var u in blobs) if (!use[u]) { URL.revokeObjectURL(blobs[u]); delete blobs[u]; }
+    for (var g in imgs) if (!use[g]) delete imgs[g];
     if (!window.caches) return;
     caches.open(CACHE).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (!keep[k.url]) c.delete(k); }); }); }).catch(function () {});
   }
@@ -137,34 +144,38 @@
         var f = document.createElement('iframe'), d = 0; f.onload = function () { if (!d) { d = 1; show(f, function () { if (!one) timer = setTimeout(go, dur); }); } };
         f.src = it.u; $('stage').insertBefore(f, $('stage').firstChild); return;
       }
-      if (it.t === 'video' && POSTER[it.u] && !$('stage').querySelector('.on')) {
-        media(POSTER[it.u]).then(function (src) {
-          if (id !== run || $('stage').querySelector('.on')) return;
-          var m = new Image(); m.onload = function () { if (id === run && !$('stage').querySelector('.on')) { m.className = 'on'; $('stage').appendChild(m); $('wait').style.display = 'none'; } }; m.src = src;
-        }, function () {});
-      }
-      if (it.t === 'video' && ls.get('so_tv_direct') === '1') { video(it.u, one, it.u, true); return; }
-      media(it.u).then(function (src) {
-        if (id !== run) return;
-        if (it.t === 'video') video(src, one, it.u, false); else image(src, one, dur);
-      }, function () { fail('ما قدر يحمّل الملف'); });
+      if (it.t === 'video') {
+        if (POSTER[it.u] && !$('stage').querySelector('.on')) poster(POSTER[it.u], false);
+        // eigene Dateien direkt abspielen; hochgeladene zuerst speichern (spart Datenvolumen), sonst auch direkt
+        if (!/^https?:/.test(it.u) || ls.get('so_tv_direct') === '1') video(it.u, one, it.u, true, false);
+        else media(it.u).then(function (src) { if (id === run) video(src, one, it.u, false, false); }, function () { if (id === run) video(it.u, one, it.u, true, true); });
+      } else image(it.u, one, dur, it.u, false);
     }
-    function image(src, one, dur) {
-      var m = new Image();
-      m.onload = function () { if (id !== run) return; $('stage').appendChild(m); show(m, function () { if (!one) timer = setTimeout(go, dur); }); };
-      m.onerror = function () { fail('ما قدر يفتح الصورة'); }; m.src = src;
+    // Bild direkt laden; klappt das nicht (z. B. kein Internet), aus dem Speicher
+    function pic(url, saved, ok, no) {
+      if (imgs[url]) return ok(imgs[url]);   // schon geladen: nicht noch einmal übertragen
+      var m = new Image(), end = false, t = setTimeout(function () { bad2('stall'); }, 40000);
+      function bad2(w) { if (end) return; end = true; clearTimeout(t); m.onload = m.onerror = null; if (saved || id !== run) return no(w); media(url).then(function (src) { var n = new Image(); n.onload = function () { imgs[url] = n; ok(n); }; n.onerror = function () { no('img'); }; n.src = src; }, function (e) { no((e && e.message) || 'net'); }); }
+      m.onload = function () { if (end) return; end = true; clearTimeout(t); imgs[url] = m; ok(m); stash(url); };
+      m.onerror = function () { bad2('img'); }; m.src = url;
+    }
+    function poster(url) { pic(url, false, function (m) { if (id === run && !$('stage').querySelector('.on')) { m.className = 'on'; $('stage').appendChild(m); $('wait').style.display = 'none'; } }, function () {}); }
+    function image(url, one, dur) {
+      pic(url, false, function (m) { if (id !== run) return; $('stage').appendChild(m); show(m, function () { if (!one) timer = setTimeout(go, dur); }); }, function (w) { fail('ما قدر يفتح الصورة (' + w + ')'); });
     }
     // Manche Fernseher spielen keine lokal gespeicherten Videos (blob:) ab -> dann direkt von der Adresse abspielen und merken
-    function video(src, one, url, direct) {
+    function video(src, one, url, direct, tried) {
       try { $('wach').pause(); } catch (e) {}
       var v = document.createElement('video'), shown = false, over = false, last = 0, still = 0;
       v.muted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.autoplay = true; v.loop = one; v.preload = 'auto';
       var kick = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
       var lose = function (t) {
         if (over || id !== run) return; over = true; if (stop) { stop(); stop = null; } drop(v);
-        if (!direct) { if (!$('stage').querySelector('.on')) message('عم شغّل الفيديو…'); setTimeout(function () { if (id === run) video(url, one, url, true); }, 300); } else fail(t);
+        if (tried) return fail(t);
+        if (!direct) { setTimeout(function () { if (id === run) video(url, one, url, true, true); }, 300); return; }
+        media(url).then(function (b) { if (id === run) video(b, one, url, false, true); }, function (e) { fail(t + ' (' + ((e && e.message) || 'net') + ')'); });
       };
-      var good = function () { if (shown || over) return; shown = true; if (direct) ls.set('so_tv_direct', '1'); show(v); };
+      var good = function () { if (shown || over) return; shown = true; if (direct && tried) ls.set('so_tv_direct', '1'); show(v); };
       v.ontimeupdate = function () { if (v.currentTime > 0) good(); };
       v.onended = go; v.onerror = function () { lose('هالفيديو ما بيشتغل على هالشاشة'); };
       v.src = src; $('stage').insertBefore(v, $('stage').firstChild); kick();
