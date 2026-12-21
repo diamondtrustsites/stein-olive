@@ -65,7 +65,8 @@
     screens = a.data.map(s => ({ ...s, items: (s.items.length || !START[s.id] ? s.items : [{ t: 'video', u: START[s.id] }]).map(i => ({ ...i, u: light[i.u] || i.u })) })); media = b.data; conf = c.data || {}; return true;
   }
 
-  const lib = () => [...media.map(m => ({ t: m.kind, u: m.url, n: m.name, m })), ...BUILTIN];
+  // fertige Menüs zuerst, dann Hochgeladenes; Standbilder nur zeigen, wenn sie irgendwo benutzt werden
+  const lib = () => [...BUILTIN.filter(b => b.t === 'video' || screens.some(s => s.items.some(i => i.u === b.u))), ...media.map(m => ({ t: m.kind, u: m.url, n: m.name, m }))];
   const nameOf = i => (lib().find(x => x.u === i.u) || {}).n || i.n || 'ملف';
   const COVER = { 'media/manakish-menu-v2.mp4': 'manakish-menu', 'media/manakish-show-v2.mp4': 'manakish-show', 'media/falafel-alle-v2.mp4': 'fshow-1' };
   const thumb = i => COVER[i.u] ? `<img src="../media/${COVER[i.u]}.jpg" alt="" loading="lazy"><i>فيديو</i>` : i.t === 'image' ? `<img src="${esc(/^media\//.test(i.u) ? '../' + i.u : i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
@@ -98,22 +99,25 @@
   }
 
   function edit(id) {
-    const s = screens.find(x => x.id === id); let sel = s.items.map(i => ({ ...i })), dirty = false, busy = false;
+    const s = screens.find(x => x.id === id); let sel = s.items.map(i => ({ ...i })), dirty = false, busy = false, multi = sel.length > 1;
     const sh = $('#sheet'); sh.hidden = false; sh.scrollTop = 0; document.body.style.overflow = 'hidden';
     sh.innerHTML = `<div class="shd"><h2>شاشة ${id}</h2><button id="x">إغلاق</button></div><div class="wrap">
       <label class="f"><span>اسم الشاشة (مثلاً: الفرن يمين)</span><input type="text" id="nm" maxlength="60" value="${esc(s.name)}"></label>
-      <h3>شو بدك تعرض؟</h3><p class="note">اكبس على ملف أو أكتر. الرقم هو ترتيب العرض.</p>
-      <button class="main" id="up">ارفع صورة أو فيديو</button><input type="file" id="file" accept="image/*,video/mp4" multiple hidden><p class="note" id="prog"></p>
+      <h3>شو بدك تعرض؟</h3><p class="note" id="hint"></p>
+      <input type="file" id="file" accept="image/*,video/mp4" multiple hidden><p class="note" id="prog"></p>
       <div class="lib" id="lib"></div>
+      <label class="c"><input type="checkbox" id="multi" ${multi ? 'checked' : ''}><span>اعرض أكتر من ملف ورا بعض</span></label>
       <label class="f" id="sw"><span>كم ثانية تضل كل صورة</span><input type="number" id="sec" min="3" max="600" inputmode="numeric" value="${s.sec}"></label>
+      <button id="up">ارفع صورة أو فيديو جديد</button>
       <label class="c"><input type="checkbox" id="fit" ${s.fit === 'cover' ? 'checked' : ''}><span>عبّي الشاشة كلها (ممكن ينقص من الأطراف)</span></label>
       <div class="foot"><button class="quiet" id="all">على كل الشاشات</button><button class="main" id="ok">احفظ واعرض</button></div></div>`;
     const list = () => {
       const all = lib(); sel = sel.filter(i => all.some(x => x.u === i.u));
       $('#lib').innerHTML = all.map((x, k) => { const at = sel.findIndex(i => i.u === x.u);
-        return `<div class="it${at >= 0 ? ' on' : ''}">${at >= 0 ? `<span class="num">${at + 1}</span>` : ''}${x.m ? `<button class="del" data-del="${k}" aria-label="حذف ${esc(x.n)}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></svg></button>` : ''}<button class="p" data-k="${k}" aria-pressed="${at >= 0}"><span class="pic">${thumb(x)}</span><span class="t">${esc(x.n)}</span></button></div>`; }).join('');
-      $$('[data-k]', sh).forEach(b => b.onclick = () => { const x = all[+b.dataset.k], at = sel.findIndex(i => i.u === x.u); if (at >= 0) sel.splice(at, 1); else if (sel.length >= 40) return toast('أكتر شي 40 ملف.', 1); else sel.push({ t: x.t, u: x.u }); dirty = true; list(); });
+        return `<div class="it${at >= 0 ? ' on' : ''}">${at >= 0 ? `<span class="num">${multi ? at + 1 : '✓'}</span>` : ''}${x.m ? `<button class="del" data-del="${k}" aria-label="حذف ${esc(x.n)}"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></svg></button>` : ''}<button class="p" data-k="${k}" aria-pressed="${at >= 0}"><span class="pic">${thumb(x)}</span><span class="t">${esc(x.n)}</span></button></div>`; }).join('');
+      $$('[data-k]', sh).forEach(b => b.onclick = () => { const x = all[+b.dataset.k], at = sel.findIndex(i => i.u === x.u); if (!multi) sel = [{ t: x.t, u: x.u }]; else if (at >= 0) sel.splice(at, 1); else if (sel.length >= 40) return toast('أكتر شي 40 ملف.', 1); else sel.push({ t: x.t, u: x.u }); dirty = true; list(); });
       $$('[data-del]', sh).forEach(b => b.onclick = () => del(all[+b.dataset.del].m));
+      $('#hint').textContent = multi ? 'اكبس على الملفات بالترتيب يلي بدك ياه.' : 'اكبس على شي واحد، وبيبدّل القديم لحاله.';
       $('#sw').hidden = !(sel.length > 1 && sel.some(i => i.t === 'image'));
     };
     async function del(m) {
@@ -141,12 +145,13 @@
     };
     $('#x').onclick = close; $('#ok').onclick = () => save(false); $('#all').onclick = () => save(true);
     ['nm', 'sec', 'fit'].forEach(i => { $('#' + i).oninput = () => { dirty = true; }; });
+    $('#multi').onchange = e => { multi = e.target.checked; if (!multi && sel.length > 1) { sel = sel.slice(0, 1); dirty = true; } list(); };
     $('#up').onclick = () => $('#file').click();
     $('#file').onchange = async e => {
       const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return; busy = true; $('#up').disabled = true; let n = 0, bad = '';
       for (const f of fs) {
         $('#prog').textContent = `عم ارفع ${++n} من ${fs.length}…`;
-        try { const m = await upload(f); media.unshift(m); sel.push({ t: m.kind, u: m.url }); dirty = true; list(); } catch (er) { console.error(er); bad += (bad ? ' ' : '') + `${f.name}: ${er.message || er}.`; }
+        try { const m = await upload(f); media.unshift(m); if (!multi) sel = []; sel.push({ t: m.kind, u: m.url }); dirty = true; list(); } catch (er) { console.error(er); bad += (bad ? ' ' : '') + `${f.name}: ${er.message || er}.`; }
       }
       busy = false; $('#up').disabled = false; $('#prog').textContent = bad;
       toast(bad ? 'في ملف ما انرفع.' : 'انرفع. اكبس «احفظ واعرض».', bad ? 1 : 0);
