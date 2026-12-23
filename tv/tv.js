@@ -16,8 +16,8 @@
   var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
 
   // Stufe je Fernseher: 0 = normales Video, 1 = leichtes Video, 2 = Bilder. Stockt ein Video, geht es automatisch eine Stufe runter.
-  var TIER = 'so_tv_tier_7', isDark = false, off = 0;
-  function tier() { return Math.min(2, parseInt(ls.get(TIER), 10) || 0); }
+  var TIER = 'so_tv_tier_8', isDark = false, off = 0, played = false;
+  function tier() { return Math.min(1, parseInt(ls.get(TIER), 10) || 0); }
   function expand(items) {
     var out = [], t = tier();
     items.forEach(function (i) {
@@ -203,7 +203,7 @@
         f.src = it.u; $('stage').insertBefore(f, $('stage').firstChild); return;
       }
       if (it.t === 'video') {
-        if (POSTER[it.u] && !$('stage').querySelector('.on')) poster(POSTER[it.u], false);
+        if (POSTER[it.u] && !played && !$('stage').querySelector('.on')) poster(POSTER[it.u], false);
         // erst komplett laden, dann abspielen: während das Video läuft, braucht es kein Internet
         if (ls.get('so_tv_noblob') === '1') video(it.u, one, it.u, true);
         else media(it.u).then(function (src) { if (id === run) video(src, one, it.u, false); }, function (e) { if (id === run) fail('ما قدر يحمّل الفيديو (' + ((e && e.message) || 'net') + ')'); });
@@ -237,8 +237,8 @@
       // Fernseher schafft dieses Video nicht flüssig -> Standbild drüber und leichtere Stufe nehmen
       var lighter = function () {
         if (over || id !== run || !POSTER[url]) return false; over = true; if (stop) { stop(); stop = null; }
-        ls.set(TIER, String(tier() + 1)); if (cover) { cover.className = 'on'; $('stage').appendChild(cover); }
-        drop(v); sig = ''; if (state) apply(state); return true;
+        if (tier() >= 1) { over = false; return false; } ls.set(TIER, '1');
+        sig = ''; if (state) apply(state); return true;
       };
       var frames = function () { try { var q = v.getVideoPlaybackQuality(); return [q.totalVideoFrames, q.droppedVideoFrames]; } catch (e) { return null; } };
       var full = function () { try { var b = v.buffered; return b.length > 0 && v.duration > 0 && b.start(0) < .3 && b.end(b.length - 1) >= v.duration - .4 && b.length === 1; } catch (e) { return false; } };
@@ -252,8 +252,7 @@
         if (shown && ++win >= 30) {      // alle 15 s: wie viele Bilder wurden ausgelassen?
           win = 0; var q = frames(); if (q && q0 && q[0] - q0[0] > 100) { badWin = (q[1] - q0[1]) / (q[0] - q0[0]) > .3 ? badWin + 1 : 0; if (badWin >= 2 && lighter()) return; } q0 = q;
         }
-        if (!shown && moved && still === 0 && (!direct || full() || smooth >= 25 || !cover)) { shown = true; show(v); }
-        else if (shown && still >= 1.5 && direct && cover) { shown = false; smooth = 0; v.className = ''; cover.className = 'on'; $('stage').appendChild(cover); }
+        if (!shown && moved && still === 0 && true) { shown = true; played = true; show(v); }
         if (still >= (direct ? 60 : moved ? 20 : 12)) lose('الفيديو وقف على هالشاشة');
       }, 500);
       stop = function () { clearInterval(t); };
