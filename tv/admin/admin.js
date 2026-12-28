@@ -11,6 +11,7 @@
     { t: 'video', u: 'media/manakish-menu-v2.mp4', n: 'فرن 1 (القائمة)' },
     { t: 'video', u: 'media/manakish-show-v2.mp4', n: 'فرن 2 (عرض الأكل)' },
     { t: 'video', u: 'media/falafel-alle-v2.mp4', n: 'فلافل (قائمة وعرض)' },
+    { t: 'video', u: 'media/metzgerei-show-v2.mp4', n: 'ملحمة (عرض اللحمة)' },
     { t: 'image', u: 'media/manakish-menu.jpg', n: 'فرن: صورة ثابتة' },
     { t: 'image', u: 'media/falafel-menu.jpg', n: 'فلافل: صورة ثابتة' }
   ];
@@ -68,7 +69,7 @@
   // fertige Menüs zuerst, dann Hochgeladenes; Standbilder nur zeigen, wenn sie irgendwo benutzt werden
   const lib = () => [...BUILTIN.filter(b => b.t === 'video' || screens.some(s => s.items.some(i => i.u === b.u))), ...media.map(m => ({ t: m.kind, u: m.url, n: m.name, m }))];
   const nameOf = i => (lib().find(x => x.u === i.u) || {}).n || i.n || 'ملف';
-  const COVER = { 'media/manakish-menu-v2.mp4': 'manakish-menu', 'media/manakish-show-v2.mp4': 'manakish-show', 'media/falafel-alle-v2.mp4': 'fshow-1' };
+  const COVER = { 'media/manakish-menu-v2.mp4': 'manakish-menu', 'media/manakish-show-v2.mp4': 'manakish-show', 'media/falafel-alle-v2.mp4': 'fshow-1', 'media/metzgerei-show-v2.mp4': 'metzgerei-show' };
   const thumb = i => COVER[i.u] ? `<img src="../media/${COVER[i.u]}.jpg" alt="" loading="lazy"><i>فيديو</i>` : i.t === 'image' ? `<img src="${esc(/^media\//.test(i.u) ? '../' + i.u : i.u)}" alt="" loading="lazy">` : `<span>${esc(nameOf(i))}<br>فيديو</span>`;
   function status(s) {
     const age = s.last_seen ? (Date.now() - new Date(s.last_seen)) / 1000 : Infinity;
