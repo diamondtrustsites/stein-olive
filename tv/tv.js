@@ -5,13 +5,13 @@
   'use strict';
   var CFG = window.SO_CONFIG, N = 11, CACHE = 'so-tv-media';
   // schwere Originale -> leichte Fassung; Standbild erscheint sofort, solange das Video lädt
-  var LIGHT = { 'media/metzgerei-show-v2.mp4': 'media/metzgerei-show-v3.mp4', '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-alle-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-menu-v2.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-show-v2.mp4': 'media/falafel-alle-v2.mp4' };
+  var LIGHT = { 'media/metzgerei-show-v3.mp4': 'media/metzgerei-show-v2.mp4', '../menu/video/bildschirm-1.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-menu-l.mp4': 'media/manakish-menu-v2.mp4', 'media/manakish-show.mp4': 'media/manakish-show-v2.mp4', 'media/manakish-show-l.mp4': 'media/manakish-show-v2.mp4', '../menu/video/bildschirm-3.mp4': 'media/falafel-alle-v2.mp4', '../menu/video/bildschirm-4.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-show-l.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-menu-v2.mp4': 'media/falafel-alle-v2.mp4', 'media/falafel-show-v2.mp4': 'media/falafel-alle-v2.mp4' };
   // noch nichts ausgewählt: Bildschirm 1-3 zeigen von selbst Bäckerei 1, Bäckerei 2, Falafel
   var START = { 1: 'media/manakish-menu-v2.mp4', 2: 'media/manakish-show-v2.mp4', 3: 'media/falafel-alle-v2.mp4' };
   var POSTER = {
     'media/falafel-alle-v2.mp4': 'media/falafel-menu.jpg', 'media/falafel-alle-s.mp4': 'media/falafel-menu.jpg', 'media/manakish-menu-v2.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-v2.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-v2.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-v2.mp4': 'media/falafel-show.jpg',
     'media/manakish-menu-s.mp4': 'media/manakish-menu.jpg', 'media/manakish-show-s.mp4': 'media/manakish-show.jpg', 'media/falafel-menu-s.mp4': 'media/falafel-menu.jpg', 'media/falafel-show-s.mp4': 'media/falafel-show.jpg',
-    'media/metzgerei-show-v3.mp4': 'media/metzgerei-show.jpg', 'media/metzgerei-show-s3.mp4': 'media/metzgerei-show.jpg' };
+    'media/metzgerei-show-v2.mp4': 'media/metzgerei-show.jpg', 'media/metzgerei-show-s.mp4': 'media/metzgerei-show.jpg' };
   var $ = function (i) { return document.getElementById(i); };
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var no = 0, state = null, sig = '', run = 0, timer = null, blobs = {}, info = '', stop = null, pollT = null, pickT = null;
